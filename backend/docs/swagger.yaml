@@ -1,0 +1,891 @@
+basePath: /api
+definitions:
+  acousticsapp_internal_database.Brand:
+    properties:
+      id:
+        type: integer
+      image_url:
+        type: string
+      name:
+        type: string
+    type: object
+  acousticsapp_internal_database.Category:
+    properties:
+      children:
+        items:
+          $ref: '#/definitions/acousticsapp_internal_database.Category'
+        type: array
+      id:
+        type: integer
+      image_url:
+        type: string
+      name:
+        type: string
+      parent_id:
+        type: integer
+    type: object
+  acousticsapp_internal_database.City:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
+  acousticsapp_internal_database.Product:
+    properties:
+      brand:
+        $ref: '#/definitions/acousticsapp_internal_database.Brand'
+      brand_id:
+        type: integer
+      category:
+        $ref: '#/definitions/acousticsapp_internal_database.Category'
+      category_id:
+        type: integer
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: integer
+      media:
+        items:
+          $ref: '#/definitions/acousticsapp_internal_database.ProductMedia'
+        type: array
+      name:
+        type: string
+      price:
+        type: number
+      updated_at:
+        type: string
+      view_count:
+        type: integer
+    type: object
+  acousticsapp_internal_database.ProductMedia:
+    properties:
+      media_type:
+        type: string
+      media_url:
+        type: string
+      product_id:
+        type: integer
+    type: object
+  acousticsapp_internal_database.Request:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      items:
+        items:
+          $ref: '#/definitions/acousticsapp_internal_database.RequestItem'
+        type: array
+      status:
+        type: string
+      total:
+        type: number
+      user_id:
+        type: integer
+    type: object
+  acousticsapp_internal_database.RequestItem:
+    properties:
+      count:
+        type: integer
+      id:
+        type: integer
+      price:
+        type: number
+      product_id:
+        type: integer
+      request_id:
+        type: integer
+    type: object
+  acousticsapp_internal_dto.AccessTokenResponse:
+    properties:
+      access_token:
+        type: string
+    type: object
+  acousticsapp_internal_dto.AuthResponseDTO:
+    properties:
+      token:
+        $ref: '#/definitions/acousticsapp_internal_dto.TokenPair'
+      user:
+        $ref: '#/definitions/acousticsapp_internal_dto.UserResponseDTO'
+    type: object
+  acousticsapp_internal_dto.ChangeRequestStatus:
+    properties:
+      id:
+        type: integer
+      status:
+        type: string
+    type: object
+  acousticsapp_internal_dto.CreateNewBrandDTO:
+    properties:
+      image_url:
+        type: string
+      name:
+        type: string
+    type: object
+  acousticsapp_internal_dto.CreateNewCategoryDTO:
+    properties:
+      image_url:
+        type: string
+      name:
+        type: string
+      parent_id:
+        type: integer
+    type: object
+  acousticsapp_internal_dto.CreateNewCityDTO:
+    properties:
+      name:
+        type: string
+    type: object
+  acousticsapp_internal_dto.CreateRequest:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/acousticsapp_internal_dto.CreateRequestItem'
+        type: array
+      total:
+        type: number
+      user_id:
+        type: integer
+    type: object
+  acousticsapp_internal_dto.CreateRequestItem:
+    properties:
+      count:
+        type: integer
+      price:
+        type: number
+      product_id:
+        type: integer
+    type: object
+  acousticsapp_internal_dto.CreatedProductResponseDTO:
+    properties:
+      brand_id:
+        type: integer
+      category_id:
+        type: integer
+      description:
+        type: string
+      name:
+        type: string
+      price:
+        type: number
+    type: object
+  acousticsapp_internal_dto.DeleteBrandDTO:
+    properties:
+      id:
+        type: integer
+    type: object
+  acousticsapp_internal_dto.DeleteCityDTO:
+    properties:
+      id:
+        type: integer
+    type: object
+  acousticsapp_internal_dto.DeleteNewCategoryDTO:
+    properties:
+      id:
+        type: integer
+    type: object
+  acousticsapp_internal_dto.DeleteProductDTO:
+    properties:
+      id:
+        type: integer
+    type: object
+  acousticsapp_internal_dto.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+  acousticsapp_internal_dto.LoginRequestDTO:
+    properties:
+      password:
+        type: string
+      phone:
+        type: string
+    type: object
+  acousticsapp_internal_dto.PaginatedProductsResponse:
+    properties:
+      limit:
+        type: integer
+      page:
+        type: integer
+      products:
+        items:
+          $ref: '#/definitions/acousticsapp_internal_database.Product'
+        type: array
+      total_count:
+        type: integer
+    type: object
+  acousticsapp_internal_dto.RefreshRequestDTO:
+    properties:
+      refresh_token:
+        type: string
+    type: object
+  acousticsapp_internal_dto.RegisterRequestDTO:
+    properties:
+      city_id:
+        type: integer
+      name:
+        type: string
+      password:
+        type: string
+      phone:
+        type: string
+      surname:
+        type: string
+    type: object
+  acousticsapp_internal_dto.StatusResponse:
+    properties:
+      status:
+        type: string
+    type: object
+  acousticsapp_internal_dto.TokenPair:
+    properties:
+      access_token:
+        type: string
+      refresh_token:
+        type: string
+    type: object
+  acousticsapp_internal_dto.UserResponseDTO:
+    properties:
+      city_id:
+        type: integer
+      created_at:
+        type: string
+      id:
+        type: integer
+      most_watched_category:
+        type: string
+      name:
+        type: string
+      phone:
+        type: string
+      role:
+        type: string
+      status:
+        type: string
+      surname:
+        type: string
+    type: object
+host: localhost
+info:
+  contact: {}
+  description: Rest Api documentation.
+  title: API Acoustics
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Авторизация по номеру и паролю, возвращает токены
+      parameters:
+      - description: Данные логина
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/acousticsapp_internal_dto.LoginRequestDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.AuthResponseDTO'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Логин пользователя
+      tags:
+      - auth
+  /auth/refresh:
+    post:
+      consumes:
+      - application/json
+      description: Обновляет access и refresh токены по refresh токену
+      parameters:
+      - description: Refresh токен
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/acousticsapp_internal_dto.RefreshRequestDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.AccessTokenResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Обновление токена
+      tags:
+      - auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Регистрирует нового пользователя и возвращает токены
+      parameters:
+      - description: Данные регистрации
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/acousticsapp_internal_dto.RegisterRequestDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.TokenPair'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Регистрация пользователя
+      tags:
+      - auth
+  /brand:
+    delete:
+      consumes:
+      - application/json
+      description: Удаляет бренд по ID
+      parameters:
+      - description: ID удаляемого бренда
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/acousticsapp_internal_dto.DeleteBrandDTO'
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Accepted
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.StatusResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Удалить бренд
+      tags:
+      - brand
+    get:
+      description: Возвращает список всех доступных брендов
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/acousticsapp_internal_database.Brand'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Получить все бренды
+      tags:
+      - brand
+    post:
+      consumes:
+      - application/json
+      description: Добавляет новый бренд в базу данных
+      parameters:
+      - description: Данные нового бренда
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/acousticsapp_internal_dto.CreateNewBrandDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.StatusResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Создать новый бренд
+      tags:
+      - brand
+  /category:
+    delete:
+      consumes:
+      - application/json
+      description: Удаляет категорию по ID
+      parameters:
+      - description: ID удаляемой категории
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/acousticsapp_internal_dto.DeleteNewCategoryDTO'
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Accepted
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.StatusResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Удалить категорию
+      tags:
+      - category
+    get:
+      description: Возвращает список всех доступных категорий
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/acousticsapp_internal_database.Category'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Получить все категории
+      tags:
+      - category
+    post:
+      consumes:
+      - application/json
+      description: Добавляет категорию или подкатегорию (если указан parent_id)
+      parameters:
+      - description: Данные новой категории
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/acousticsapp_internal_dto.CreateNewCategoryDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_database.Category'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Создать новую категорию
+      tags:
+      - category
+  /city:
+    delete:
+      consumes:
+      - application/json
+      description: Удаляет город по ID
+      parameters:
+      - description: ID удаляемого города
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/acousticsapp_internal_dto.DeleteCityDTO'
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Accepted
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.StatusResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Удалить город
+      tags:
+      - city
+    get:
+      description: Возвращает список всех доступных городов
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/acousticsapp_internal_database.City'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Получить все города
+      tags:
+      - city
+    post:
+      consumes:
+      - application/json
+      description: Добавляет новый город в базу данных
+      parameters:
+      - description: Данные нового города
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/acousticsapp_internal_dto.CreateNewCityDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.StatusResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Создать новый город
+      tags:
+      - city
+  /product:
+    delete:
+      consumes:
+      - application/json
+      description: Удаляет продукт по ID
+      parameters:
+      - description: ID продукта для удаления
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/acousticsapp_internal_dto.DeleteProductDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.StatusResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Удаление продукта
+      tags:
+      - product
+    get:
+      consumes:
+      - application/json
+      description: Возвращает список продуктов с пагинацией
+      parameters:
+      - description: Номер страницы
+        in: query
+        name: page
+        type: integer
+      - description: Количество элементов на странице
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.PaginatedProductsResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Получение всех продуктов
+      tags:
+      - product
+    post:
+      consumes:
+      - multipart/form-data
+      description: Создает новый продукт с медиафайлами
+      parameters:
+      - description: Название продукта
+        in: formData
+        name: name
+        required: true
+        type: string
+      - description: Описание продукта
+        in: formData
+        name: description
+        required: true
+        type: string
+      - description: Цена продукта
+        in: formData
+        name: price
+        required: true
+        type: number
+      - description: ID бренда
+        in: formData
+        name: brand_id
+        required: true
+        type: integer
+      - description: ID категории
+        in: formData
+        name: category_id
+        required: true
+        type: integer
+      - description: Файлы продукта (используй ключ media многократно)
+        in: formData
+        name: media
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.CreatedProductResponseDTO'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Создание нового продукта
+      tags:
+      - product
+  /product/search:
+    get:
+      consumes:
+      - application/json
+      description: Поиск продуктов по фильтрам и сортировке
+      parameters:
+      - description: ID бренда
+        in: query
+        name: brand_id
+        type: integer
+      - description: ID категории
+        in: query
+        name: category_id
+        type: integer
+      - description: Название продукта
+        in: query
+        name: name
+        type: string
+      - description: Минимальная цена
+        in: query
+        name: min_price
+        type: number
+      - description: Максимальная цена
+        in: query
+        name: max_price
+        type: number
+      - description: Поле для сортировки
+        enum:
+        - created_at
+        - price
+        - view_count
+        in: query
+        name: sort_by
+        type: string
+      - description: Порядок сортировки
+        enum:
+        - ASC
+        - DESC
+        in: query
+        name: order
+        type: string
+      - description: Номер страницы
+        in: query
+        name: page
+        type: integer
+      - description: Количество элементов на странице
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.PaginatedProductsResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Поиск продуктов
+      tags:
+      - product
+  /request:
+    get:
+      description: Возвращает список всех заявок в системе
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/acousticsapp_internal_database.Request'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Получить все заявки
+      tags:
+      - request
+    post:
+      consumes:
+      - application/json
+      description: Создаёт новую заявку с указанием пользователя, общей суммы и списка
+        товаров (с их количеством и ценой)
+      parameters:
+      - description: 'Данные новой заявки: пользователь, сумма и товары'
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/acousticsapp_internal_dto.CreateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_database.Request'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Создать новую заявку
+      tags:
+      - request
+  /request/my/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает список заявок, созданных конкретным пользователем по
+        его ID
+      parameters:
+      - description: ID пользователя
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/acousticsapp_internal_database.Request'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Получить заявки пользователя
+      tags:
+      - request
+  /request/status:
+    put:
+      consumes:
+      - application/json
+      description: Обновляет статус определённой заявки по её ID
+      parameters:
+      - description: ID заявки и новый статус
+        in: body
+        name: status
+        required: true
+        schema:
+          $ref: '#/definitions/acousticsapp_internal_dto.ChangeRequestStatus'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.StatusResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Изменить статус заявки
+      tags:
+      - request
+schemes:
+- http
+securityDefinitions:
+  BearerAuth:
+    description: 'Введите токен в формате: Bearer <your-token>'
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

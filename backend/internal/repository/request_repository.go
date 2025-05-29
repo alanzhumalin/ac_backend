@@ -1,0 +1,47 @@
+package repository
+
+import (
+	"acousticsapp/internal/database"
+	"acousticsapp/internal/dto"
+
+	"gorm.io/gorm"
+)
+
+type RequestRepository interface {
+	CreateNewRequest(*database.Request) error
+	AddItemsToRequest(items []database.RequestItem) error
+	GetAllRequests() ([]database.Request, error)
+	ChangeStatusRequest(*dto.ChangeRequestStatus) error
+	GetMyRequests(id uint) ([]database.Request, error)
+}
+
+type requestRepository struct {
+	db *gorm.DB
+}
+
+func NewRequestRepository(db *gorm.DB) RequestRepository {
+	return &requestRepository{db: db}
+}
+
+func (r *requestRepository) CreateNewRequest(d *database.Request) error {
+	return r.db.Create(d).Error
+}
+
+func (r *requestRepository) GetAllRequests() ([]database.Request, error) {
+	var requests []database.Request
+	err := r.db.Preload("Items").Find(&requests).Error
+	return requests, err
+}
+
+func (r *requestRepository) ChangeStatusRequest(s *dto.ChangeRequestStatus) error {
+	return r.db.Model(&database.Request{}).Where("id = ?", s.ID).Update("status", s.Status).Error
+}
+
+func (r *requestRepository) GetMyRequests(id uint) ([]database.Request, error) {
+	var requests []database.Request
+	err := r.db.Preload("Items").Where("user_id = ?", id).Find(&requests).Error
+	return requests, err
+}
+func (r *requestRepository) AddItemsToRequest(items []database.RequestItem) error {
+	return r.db.Create(&items).Error
+}

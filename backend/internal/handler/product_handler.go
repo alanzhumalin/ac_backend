@@ -1,0 +1,248 @@
+package handler
+
+import (
+	"acousticsapp/internal/database"
+	"acousticsapp/internal/dto"
+	"acousticsapp/internal/service"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/labstack/echo/v4"
+)
+
+type ProductHandler struct {
+	serviceProduct service.ProductService
+}
+
+func NewProductHandler(service service.ProductService) *ProductHandler {
+	return &ProductHandler{serviceProduct: service}
+}
+
+// Create godoc
+// @Summary Создание нового продукта
+// @Description Создает новый продукт с медиафайлами
+// @Tags product
+// @Accept multipart/form-data
+// @Produce json
+// @Param name formData string true "Название продукта"
+// @Param description formData string true "Описание продукта"
+// @Param price formData number true "Цена продукта"
+// @Param brand_id formData int true "ID бренда"
+// @Param category_id formData int true "ID категории"
+// @Param media formData file true "Файлы продукта (используй ключ media многократно)"
+// @Success 201 {object} dto.CreatedProductResponseDTO
+// @Failure 400 {object} dto.ErrorResponse
+// @Failure 500 {object} dto.ErrorResponse
+// @Router /product [post]
+func (h *ProductHandler) Create(c echo.Context) error {
+	err := c.Request().ParseMultipartForm(20 << 20)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "не удалось разобрать multipart/form-data"})
+	}
+
+	name := c.FormValue("name")
+	description := c.FormValue("description")
+	priceStr := c.FormValue("price")
+	brandIDStr := c.FormValue("brand_id")
+	categoryIDStr := c.FormValue("category_id")
+
+	price, _ := strconv.ParseFloat(priceStr, 64)
+	brandID, _ := strconv.ParseUint(brandIDStr, 10, 32)
+	categoryID, _ := strconv.ParseUint(categoryIDStr, 10, 32)
+
+	form := c.Request().MultipartForm
+	files := form.File["media"]
+
+	var media []dto.ProductMedia
+
+	for _, fileHeader := range files {
+
+		src, err := fileHeader.Open()
+		if err != nil {
+			continue
+		}
+
+		uploadPath := "uploads/"
+		os.MkdirAll(uploadPath, os.ModePerm)
+		filename := fmt.Sprintf("%d_%s", time.Now().UnixNano(), fileHeader.Filename)
+		fullPath := filepath.Join(uploadPath, filename)
+
+		dst, err := os.Create(fullPath)
+		if err != nil {
+			src.Close()
+			continue
+		}
+
+		_, err = io.Copy(dst, src)
+		src.Close()
+		dst.Close()
+		if err != nil {
+			continue
+		}
+
+		mediaType := "image"
+		contentType := fileHeader.Header.Get("Content-Type")
+		if strings.HasPrefix(contentType, "video") {
+			mediaType = "video"
+		}
+
+		media = append(media, dto.ProductMedia{
+			MediaURL:  "/" + fullPath,
+			MediaType: mediaType,
+		})
+	}
+
+	req := &dto.CreateProductDTO{
+		Name:        name,
+		Description: description,
+		Price:       price,
+		BrandID:     uint(brandID),
+		CategoryID:  uint(categoryID),
+		Media:       media,
+	}
+
+	product, err := h.serviceProduct.Create(req)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
+	}
+
+	return c.JSON(http.StatusCreated, product)
+}
+
+// Delete godoc
+// @Summary Удаление продукта
+// @Description Удаляет продукт по ID
+// @Tags product
+// @Accept json
+// @Produce json
+// @Param request body dto.DeleteProductDTO true "ID продукта для удаления"
+// @Success 200 {object} dto.StatusResponse
+// @Failure 400 {object} dto.ErrorResponse
+// @Failure 500 {object} dto.ErrorResponse
+// @Router /product [delete]
+func (h *ProductHandler) Delete(c echo.Context) error {
+	var req dto.DeleteProductDTO
+	err := c.Bind(&req)
+
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "неправильный формат запроса"})
+	}
+
+	err = h.serviceProduct.Delete(&req)
+
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
+	}
+
+	return c.JSON(http.StatusCreated, dto.StatusResponse{Status: "successful"})
+}
+
+// GetAllProduct godoc
+// @Summary Получение всех продуктов
+// @Description Возвращает список продуктов с пагинацией
+// @Tags product
+// @Accept json
+// @Produce json
+// @Param page query int false "Номер страницы"
+// @Param limit query int false "Количество элементов на странице"
+// @Success 200 {object} dto.PaginatedProductsResponse
+// @Failure 500 {object} dto.ErrorResponse
+// @Router /product [get]
+func (h *ProductHandler) GetAllProducts(c echo.Context) error {
+	page, _ := strconv.Atoi(c.QueryParam("page"))
+	limit, _ := strconv.Atoi(c.QueryParam("limit"))
+	if page < 1 {
+		page = 1
+	}
+	if limit <= 0 {
+		limit = 10
+	}
+	offset := (page - 1) * limit
+
+	products, total, err := h.serviceProduct.GetAllProducts(limit, offset)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
+	}
+
+	return c.JSON(http.StatusOK, dto.PaginatedProductsResponse{
+		TotalCount: total,
+		Page:       page,
+		Limit:      limit,
+		Products:   products,
+	})
+
+}
+
+// SearchProduct godoc
+// @Summary Поиск продуктов
+// @Description Поиск продуктов по фильтрам и сортировке
+// @Tags product
+// @Accept json
+// @Produce json
+// @Param brand_id query int false "ID бренда"
+// @Param category_id query int false "ID категории"
+// @Param name query string false "Название продукта"
+// @Param min_price query number false "Минимальная цена"
+// @Param max_price query number false "Максимальная цена"
+// @Param sort_by query string false "Поле для сортировки" Enums(created_at, price, view_count)
+// @Param order query string false "Порядок сортировки" Enums(ASC, DESC)
+// @Param page query int false "Номер страницы"
+// @Param limit query int false "Количество элементов на странице"
+// @Success 200 {object} dto.PaginatedProductsResponse
+// @Failure 500 {object} dto.ErrorResponse
+// @Router /product/search [get]
+func (h *ProductHandler) SearchProducts(c echo.Context) error {
+	brandID, _ := strconv.ParseUint(c.QueryParam("brand_id"), 10, 32)
+	categoryID, _ := strconv.ParseUint(c.QueryParam("category_id"), 10, 32)
+	name := c.QueryParam("name")
+
+	minPrice, _ := strconv.ParseFloat(c.QueryParam("min_price"), 64)
+	maxPrice, _ := strconv.ParseFloat(c.QueryParam("max_price"), 64)
+
+	sortBy := c.QueryParam("sort_by")
+	if sortBy == "" {
+		sortBy = "created_at"
+	}
+	order := strings.ToUpper(c.QueryParam("order"))
+	if order != "ASC" && order != "DESC" {
+		order = "DESC"
+	}
+
+	page, _ := strconv.Atoi(c.QueryParam("page"))
+	limit, _ := strconv.Atoi(c.QueryParam("limit"))
+	if page < 1 {
+		page = 1
+	}
+	if limit <= 0 {
+		limit = 10
+	}
+	offset := (page - 1) * limit
+
+	products, total, err := h.serviceProduct.GetFilteredSortedProducts(
+		uint(brandID), uint(categoryID), name,
+		minPrice, maxPrice,
+		sortBy, order,
+		limit, offset,
+	)
+
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
+	}
+
+	return c.JSON(http.StatusOK, dto.PaginatedProductsResponse{
+		TotalCount: total,
+		Page:       page,
+		Limit:      limit,
+		Products:   products,
+	})
+
+}
+
+var _ = database.Product{}
+var _ = dto.CreatedProductResponseDTO{}
