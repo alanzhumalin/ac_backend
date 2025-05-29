@@ -36,7 +36,7 @@ func NewProductHandler(service service.ProductService) *ProductHandler {
 // @Param brand_id formData int true "ID бренда"
 // @Param category_id formData int true "ID категории"
 // @Param media formData file true "Файлы продукта (используй ключ media многократно)"
-// @Success 201 {object} dto.CreatedProductResponseDTO
+// @Success 201 {object} dto.StatusResponse
 // @Failure 400 {object} dto.ErrorResponse
 // @Failure 500 {object} dto.ErrorResponse
 // @Router /product [post]
@@ -107,12 +107,12 @@ func (h *ProductHandler) Create(c echo.Context) error {
 		Media:       media,
 	}
 
-	product, err := h.serviceProduct.Create(req)
+	err = h.serviceProduct.Create(req)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
 	}
 
-	return c.JSON(http.StatusCreated, product)
+	return c.JSON(http.StatusCreated, dto.StatusResponse{Status: "successful"})
 }
 
 // Delete godoc

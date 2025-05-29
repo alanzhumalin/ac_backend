@@ -299,7 +299,7 @@ const docTemplate = `{
                 }
             },
             "post": {
-                "description": "Добавляет категорию или подкатегорию (если указан parent_id)",
+                "description": "Добавляет категорию",
                 "consumes": [
                     "application/json"
                 ],
@@ -325,7 +325,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/acousticsapp_internal_database.Category"
+                            "$ref": "#/definitions/acousticsapp_internal_dto.StatusResponse"
                         }
                     },
                     "400": {
@@ -368,6 +368,52 @@ const docTemplate = `{
                 "responses": {
                     "202": {
                         "description": "Accepted",
+                        "schema": {
+                            "$ref": "#/definitions/acousticsapp_internal_dto.StatusResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/acousticsapp_internal_dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/acousticsapp_internal_dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/category/subcategory": {
+            "post": {
+                "description": "Добавляет подкатегорию (если указан parent_id)",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "category"
+                ],
+                "summary": "Создать новую подкатегорию",
+                "parameters": [
+                    {
+                        "description": "Данные новой категории",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/acousticsapp_internal_dto.CreateNewSubCategory"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
                         "schema": {
                             "$ref": "#/definitions/acousticsapp_internal_dto.StatusResponse"
                         }
@@ -606,7 +652,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/acousticsapp_internal_dto.CreatedProductResponseDTO"
+                            "$ref": "#/definitions/acousticsapp_internal_dto.StatusResponse"
                         }
                     },
                     "400": {
@@ -817,7 +863,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/acousticsapp_internal_database.Request"
+                            "$ref": "#/definitions/acousticsapp_internal_dto.StatusResponse"
                         }
                     },
                     "400": {
@@ -1131,9 +1177,6 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
-                },
-                "parent_id": {
-                    "type": "integer"
                 }
             }
         },
@@ -1142,6 +1185,20 @@ const docTemplate = `{
             "properties": {
                 "name": {
                     "type": "string"
+                }
+            }
+        },
+        "acousticsapp_internal_dto.CreateNewSubCategory": {
+            "type": "object",
+            "properties": {
+                "image_url": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "parent_id": {
+                    "type": "integer"
                 }
             }
         },
@@ -1173,26 +1230,6 @@ const docTemplate = `{
                 },
                 "product_id": {
                     "type": "integer"
-                }
-            }
-        },
-        "acousticsapp_internal_dto.CreatedProductResponseDTO": {
-            "type": "object",
-            "properties": {
-                "brand_id": {
-                    "type": "integer"
-                },
-                "category_id": {
-                    "type": "integer"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "price": {
-                    "type": "number"
                 }
             }
         },

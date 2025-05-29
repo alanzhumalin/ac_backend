@@ -8,7 +8,7 @@ import (
 )
 
 type RequestService interface {
-	CreateNewRequest(*dto.CreateRequest) (*database.Request, error)
+	CreateNewRequest(*dto.CreateRequest) error
 	GetAllRequests() ([]database.Request, error)
 	ChangeStatusRequest(*dto.ChangeRequestStatus) error
 	GetMyRequests(id uint) ([]database.Request, error)
@@ -21,7 +21,7 @@ type requestService struct {
 func NewRequestService(repo repository.RequestRepository) RequestService {
 	return requestService{repo: repo}
 }
-func (s requestService) CreateNewRequest(d *dto.CreateRequest) (*database.Request, error) {
+func (s requestService) CreateNewRequest(d *dto.CreateRequest) error {
 	req := &database.Request{
 		UserID:    d.UserID,
 		Total:     d.Total,
@@ -29,7 +29,7 @@ func (s requestService) CreateNewRequest(d *dto.CreateRequest) (*database.Reques
 	}
 
 	if err := s.repo.CreateNewRequest(req); err != nil {
-		return nil, err
+		return err
 	}
 
 	var items []database.RequestItem
@@ -43,11 +43,11 @@ func (s requestService) CreateNewRequest(d *dto.CreateRequest) (*database.Reques
 	}
 
 	if err := s.repo.AddItemsToRequest(items); err != nil {
-		return nil, err
+		return err
 	}
 
 	req.Items = items
-	return req, nil
+	return nil
 }
 
 func (s requestService) GetAllRequests() ([]database.Request, error) {

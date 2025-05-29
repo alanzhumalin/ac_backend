@@ -7,7 +7,8 @@ import (
 )
 
 type CategoryService interface {
-	Create(*dto.CreateNewCategoryDTO) (*database.Category, error)
+	Create(*dto.CreateNewCategoryDTO) error
+	CreateSub(*dto.CreateNewSubCategory) error
 	Delete(*dto.DeleteNewCategoryDTO) error
 	Get() ([]database.Category, error)
 }
@@ -20,14 +21,24 @@ func NewCategoryService(repo repository.CategoryRepository) CategoryService {
 	return &categoryService{repo: repo}
 }
 
-func (s *categoryService) Create(c *dto.CreateNewCategoryDTO) (*database.Category, error) {
+func (s *categoryService) CreateSub(c *dto.CreateNewSubCategory) error {
 	category := &database.Category{
 		Name:     c.Name,
 		ImageURL: c.ImageURL,
 		ParentID: c.ParentID,
 	}
 	err := s.repo.Create(category)
-	return category, err
+	return err
+}
+
+func (s *categoryService) Create(c *dto.CreateNewCategoryDTO) error {
+	category := &database.Category{
+		Name:     c.Name,
+		ImageURL: c.ImageURL,
+		ParentID: nil,
+	}
+	err := s.repo.Create(category)
+	return err
 }
 
 func (s *categoryService) Delete(c *dto.DeleteNewCategoryDTO) error {

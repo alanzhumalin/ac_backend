@@ -25,7 +25,7 @@ func NewRequestHandler(service service.RequestService) *RequestHandler {
 // @Accept json
 // @Produce json
 // @Param request body dto.CreateRequest true "Данные новой заявки: пользователь, сумма и товары"
-// @Success 201 {object} database.Request
+// @Success 201 {object} dto.StatusResponse
 // @Failure 400 {object} dto.ErrorResponse
 // @Failure 500 {object} dto.ErrorResponse
 // @Router /request [post]
@@ -35,11 +35,11 @@ func (h *RequestHandler) CreateNewRequest(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "неправильный формат запроса"})
 	}
 
-	createdRequest, err := h.requestService.CreateNewRequest(&req)
+	err := h.requestService.CreateNewRequest(&req)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
 	}
-	return c.JSON(http.StatusCreated, createdRequest)
+	return c.JSON(http.StatusCreated, dto.StatusResponse{Status: "successful"})
 }
 
 // GetAllRequests godoc

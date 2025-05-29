@@ -100,6 +100,7 @@ func main() {
 	category.GET("", categoryHandler.GetAllCategory)
 	category.DELETE("", categoryHandler.DeleteCategory)
 	category.POST("", categoryHandler.CreateNewCategory)
+	category.POST("/subcategory", categoryHandler.CreateNewSubCategory)
 
 	request := api.Group("/request")
 

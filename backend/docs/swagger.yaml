@@ -131,13 +131,20 @@ definitions:
         type: string
       name:
         type: string
-      parent_id:
-        type: integer
     type: object
   acousticsapp_internal_dto.CreateNewCityDTO:
     properties:
       name:
         type: string
+    type: object
+  acousticsapp_internal_dto.CreateNewSubCategory:
+    properties:
+      image_url:
+        type: string
+      name:
+        type: string
+      parent_id:
+        type: integer
     type: object
   acousticsapp_internal_dto.CreateRequest:
     properties:
@@ -158,19 +165,6 @@ definitions:
         type: number
       product_id:
         type: integer
-    type: object
-  acousticsapp_internal_dto.CreatedProductResponseDTO:
-    properties:
-      brand_id:
-        type: integer
-      category_id:
-        type: integer
-      description:
-        type: string
-      name:
-        type: string
-      price:
-        type: number
     type: object
   acousticsapp_internal_dto.DeleteBrandDTO:
     properties:
@@ -493,7 +487,7 @@ paths:
     post:
       consumes:
       - application/json
-      description: Добавляет категорию или подкатегорию (если указан parent_id)
+      description: Добавляет категорию
       parameters:
       - description: Данные новой категории
         in: body
@@ -507,7 +501,7 @@ paths:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/acousticsapp_internal_database.Category'
+            $ref: '#/definitions/acousticsapp_internal_dto.StatusResponse'
         "400":
           description: Bad Request
           schema:
@@ -517,6 +511,36 @@ paths:
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
       summary: Создать новую категорию
+      tags:
+      - category
+  /category/subcategory:
+    post:
+      consumes:
+      - application/json
+      description: Добавляет подкатегорию (если указан parent_id)
+      parameters:
+      - description: Данные новой категории
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/acousticsapp_internal_dto.CreateNewSubCategory'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.StatusResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Создать новую подкатегорию
       tags:
       - category
   /city:
@@ -694,7 +718,7 @@ paths:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/acousticsapp_internal_dto.CreatedProductResponseDTO'
+            $ref: '#/definitions/acousticsapp_internal_dto.StatusResponse'
         "400":
           description: Bad Request
           schema:
@@ -806,7 +830,7 @@ paths:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/acousticsapp_internal_database.Request'
+            $ref: '#/definitions/acousticsapp_internal_dto.StatusResponse'
         "400":
           description: Bad Request
           schema:

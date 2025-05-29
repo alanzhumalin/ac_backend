@@ -19,12 +19,12 @@ func NewCategoryHandler(s service.CategoryService) *CategoryHandler {
 
 // CreateNewCategory godoc
 // @Summary      Создать новую категорию
-// @Description  Добавляет категорию или подкатегорию (если указан parent_id)
+// @Description  Добавляет категорию
 // @Tags         category
 // @Accept       json
 // @Produce      json
 // @Param        request  body      dto.CreateNewCategoryDTO  true  "Данные новой категории"
-// @Success      201      {object}  database.Category
+// @Success      201      {object}  dto.StatusResponse
 // @Failure      400      {object}  dto.ErrorResponse
 // @Failure      500      {object}  dto.ErrorResponse
 // @Router       /category [post]
@@ -35,12 +35,37 @@ func (h *CategoryHandler) CreateNewCategory(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "неправильный формат запроса"})
 	}
 
-	category, err := h.categoryService.Create(&req)
+	err := h.categoryService.Create(&req)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
 	}
 
-	return c.JSON(http.StatusCreated, category)
+	return c.JSON(http.StatusCreated, dto.StatusResponse{Status: "successful"})
+}
+
+// CreateNewSubCategory godoc
+// @Summary      Создать новую подкатегорию
+// @Description  Добавляет подкатегорию (если указан parent_id)
+// @Tags         category
+// @Accept       json
+// @Produce      json
+// @Param        request  body      dto.CreateNewSubCategory  true  "Данные новой категории"
+// @Success      201      {object}  dto.StatusResponse
+// @Failure      400      {object}  dto.ErrorResponse
+// @Failure      500      {object}  dto.ErrorResponse
+// @Router       /category/subcategory [post]
+func (h *CategoryHandler) CreateNewSubCategory(c echo.Context) error {
+	var req dto.CreateNewSubCategory
+
+	if err := c.Bind(&req); err != nil {
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "неправильный формат запроса"})
+	}
+	err := h.categoryService.CreateSub(&req)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
+	}
+
+	return c.JSON(http.StatusCreated, dto.StatusResponse{Status: "successful"})
 }
 
 // DeleteCategory godoc

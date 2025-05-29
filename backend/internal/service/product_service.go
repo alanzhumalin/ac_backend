@@ -8,7 +8,7 @@ import (
 )
 
 type ProductService interface {
-	Create(*dto.CreateProductDTO) (*dto.CreatedProductResponseDTO, error)
+	Create(*dto.CreateProductDTO) error
 	Delete(*dto.DeleteProductDTO) error
 	GetAllProducts(limit, offset int) ([]database.Product, int64, error)
 	GetFilteredSortedProducts(
@@ -27,7 +27,7 @@ func NewProductService(repo repository.ProductRepository) ProductService {
 	return &productService{repo: repo}
 }
 
-func (s productService) Create(c *dto.CreateProductDTO) (*dto.CreatedProductResponseDTO, error) {
+func (s productService) Create(c *dto.CreateProductDTO) error {
 	product := &database.Product{
 		Name:        c.Name,
 		Description: c.Description,
@@ -38,7 +38,7 @@ func (s productService) Create(c *dto.CreateProductDTO) (*dto.CreatedProductResp
 	}
 
 	if err := s.repo.Create(product); err != nil {
-		return nil, err
+		return err
 	}
 
 	for _, m := range c.Media {
@@ -48,17 +48,11 @@ func (s productService) Create(c *dto.CreateProductDTO) (*dto.CreatedProductResp
 			MediaType: m.MediaType,
 		}
 		if err := s.repo.AddMedia(media); err != nil {
-			return nil, err
+			return err
 		}
 	}
 
-	return &dto.CreatedProductResponseDTO{
-		Name:        c.Name,
-		Description: c.Description,
-		Price:       c.Price,
-		BrandID:     c.BrandID,
-		CategoryID:  c.CategoryID,
-	}, nil
+	return nil
 }
 
 func (s productService) Delete(c *dto.DeleteProductDTO) error {
