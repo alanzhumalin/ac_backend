@@ -64,6 +64,9 @@ type Request struct {
 	User      User          `gorm:"foreignKey:UserID;references:ID" json:"user"`
 	Total     float64       `json:"total"`
 	Status    string        `gorm:"default:'pending'" json:"status"`
+	Address   string        `json:"address"`
+	CityID    uint          `json:"city_id"`
+	City      City          `gorm:"foreignKey:CityID" json:"city"`
 	Items     []RequestItem `gorm:"foreignKey:RequestID" json:"items"`
 	CreatedAt time.Time     `json:"created_at"`
 }

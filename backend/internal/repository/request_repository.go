@@ -32,6 +32,7 @@ func (r *requestRepository) GetAllRequests() ([]database.Request, error) {
 	err := r.db.
 		Preload("User").
 		Preload("Items").
+		Preload("City").
 		Preload("Items.Product").
 		Preload("Items.Product.Brand").
 		Preload("Items.Product.Category").
@@ -46,7 +47,10 @@ func (r *requestRepository) ChangeStatusRequest(s *dto.ChangeRequestStatus) erro
 
 func (r *requestRepository) GetMyRequests(id uint) ([]database.Request, error) {
 	var requests []database.Request
-	err := r.db.Preload("Items").Where("user_id = ?", id).Find(&requests).Error
+	err := r.db.Preload("Items").Preload("City").
+		Preload("Items.Product").Preload("Items.Product.Brand").
+		Preload("Items.Product.Category").Preload("Items.Product.Media").
+		Where("user_id = ?", id).Find(&requests).Error
 	return requests, err
 }
 func (r *requestRepository) AddItemsToRequest(items []database.RequestItem) error {

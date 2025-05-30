@@ -25,6 +25,8 @@ func (s requestService) CreateNewRequest(d *dto.CreateRequest) error {
 	req := &database.Request{
 		UserID:    d.UserID,
 		Total:     d.Total,
+		Address:   d.Address,
+		CityID:    d.CityID,
 		CreatedAt: time.Now(),
 	}
 

@@ -1085,6 +1085,15 @@ const docTemplate = `{
         "acousticsapp_internal_database.Request": {
             "type": "object",
             "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "city": {
+                    "$ref": "#/definitions/acousticsapp_internal_database.City"
+                },
+                "city_id": {
+                    "type": "integer"
+                },
                 "created_at": {
                     "type": "string"
                 },
@@ -1103,6 +1112,9 @@ const docTemplate = `{
                 "total": {
                     "type": "number"
                 },
+                "user": {
+                    "$ref": "#/definitions/acousticsapp_internal_database.User"
+                },
                 "user_id": {
                     "type": "integer"
                 }
@@ -1120,11 +1132,58 @@ const docTemplate = `{
                 "price": {
                     "type": "number"
                 },
+                "product": {
+                    "$ref": "#/definitions/acousticsapp_internal_database.Product"
+                },
                 "product_id": {
                     "type": "integer"
                 },
                 "request_id": {
                     "type": "integer"
+                }
+            }
+        },
+        "acousticsapp_internal_database.User": {
+            "type": "object",
+            "properties": {
+                "city": {
+                    "$ref": "#/definitions/acousticsapp_internal_database.City"
+                },
+                "city_id": {
+                    "type": "integer"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "most_watched_category": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                },
+                "phone": {
+                    "type": "string"
+                },
+                "requests": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/acousticsapp_internal_database.Request"
+                    }
+                },
+                "role": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "surname": {
+                    "type": "string"
                 }
             }
         },
@@ -1205,6 +1264,12 @@ const docTemplate = `{
         "acousticsapp_internal_dto.CreateRequest": {
             "type": "object",
             "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "city_id": {
+                    "type": "integer"
+                },
                 "items": {
                     "type": "array",
                     "items": {

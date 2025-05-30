@@ -71,6 +71,12 @@ definitions:
     type: object
   acousticsapp_internal_database.Request:
     properties:
+      address:
+        type: string
+      city:
+        $ref: '#/definitions/acousticsapp_internal_database.City'
+      city_id:
+        type: integer
       created_at:
         type: string
       id:
@@ -83,6 +89,8 @@ definitions:
         type: string
       total:
         type: number
+      user:
+        $ref: '#/definitions/acousticsapp_internal_database.User'
       user_id:
         type: integer
     type: object
@@ -94,10 +102,41 @@ definitions:
         type: integer
       price:
         type: number
+      product:
+        $ref: '#/definitions/acousticsapp_internal_database.Product'
       product_id:
         type: integer
       request_id:
         type: integer
+    type: object
+  acousticsapp_internal_database.User:
+    properties:
+      city:
+        $ref: '#/definitions/acousticsapp_internal_database.City'
+      city_id:
+        type: integer
+      created_at:
+        type: string
+      id:
+        type: integer
+      most_watched_category:
+        type: string
+      name:
+        type: string
+      password:
+        type: string
+      phone:
+        type: string
+      requests:
+        items:
+          $ref: '#/definitions/acousticsapp_internal_database.Request'
+        type: array
+      role:
+        type: string
+      status:
+        type: string
+      surname:
+        type: string
     type: object
   acousticsapp_internal_dto.AccessTokenResponse:
     properties:
@@ -148,6 +187,10 @@ definitions:
     type: object
   acousticsapp_internal_dto.CreateRequest:
     properties:
+      address:
+        type: string
+      city_id:
+        type: integer
       items:
         items:
           $ref: '#/definitions/acousticsapp_internal_dto.CreateRequestItem'
