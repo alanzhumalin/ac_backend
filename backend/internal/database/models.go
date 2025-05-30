@@ -61,6 +61,7 @@ type ProductMedia struct {
 type Request struct {
 	ID        uint          `gorm:"primaryKey" json:"id"`
 	UserID    uint          `json:"user_id"`
+	User      User          `gorm:"foreignKey:UserID;references:ID" json:"user"`
 	Total     float64       `json:"total"`
 	Status    string        `gorm:"default:'pending'" json:"status"`
 	Items     []RequestItem `gorm:"foreignKey:RequestID" json:"items"`
@@ -71,6 +72,7 @@ type RequestItem struct {
 	ID        uint    `gorm:"primaryKey" json:"id"`
 	RequestID uint    `json:"request_id"`
 	ProductID uint    `json:"product_id"`
+	Product   Product `gorm:"foreignKey:ProductID;references:ID" json:"product"`
 	Count     uint    `json:"count"`
 	Price     float64 `json:"price"`
 }

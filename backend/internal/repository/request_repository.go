@@ -29,7 +29,14 @@ func (r *requestRepository) CreateNewRequest(d *database.Request) error {
 
 func (r *requestRepository) GetAllRequests() ([]database.Request, error) {
 	var requests []database.Request
-	err := r.db.Preload("Items").Find(&requests).Error
+	err := r.db.
+		Preload("User").
+		Preload("Items").
+		Preload("Items.Product").
+		Preload("Items.Product.Brand").
+		Preload("Items.Product.Category").
+		Preload("Items.Product.Media").
+		Find(&requests).Error
 	return requests, err
 }
 
