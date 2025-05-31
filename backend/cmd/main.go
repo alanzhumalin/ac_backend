@@ -63,6 +63,10 @@ func main() {
 	productService := service.NewProductService(productRepository)
 	productHandler := handler.NewProductHandler(productService)
 
+	userRepository := repository.NewUserRepository(db)
+	userService := service.NewUserService(userRepository)
+	userHandler := handler.NewUserHandler(userService)
+
 	e := echo.New()
 	e.Use(middleware.Logger())
 
@@ -115,6 +119,13 @@ func main() {
 	product.DELETE("", productHandler.Delete)
 	product.GET("", productHandler.GetAllProducts)
 	product.GET("/search", productHandler.SearchProducts)
+
+	user := api.Group("/user")
+	user.GET("", userHandler.GetAllUsers)
+	user.GET("/:id", userHandler.GetUserById)
+	user.DELETE("", userHandler.DeleteUserById)
+	user.PUT("/password", userHandler.ChangePassword)
+	user.PUT("/role", userHandler.ChangeRoleById)
 
 	e.Logger.Fatal(e.Start(":" + port))
 

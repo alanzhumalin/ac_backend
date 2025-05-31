@@ -1,0 +1,145 @@
+package handler
+
+import (
+	"acousticsapp/internal/database"
+	"acousticsapp/internal/dto"
+	"acousticsapp/internal/service"
+	"net/http"
+	"strconv"
+
+	"github.com/labstack/echo/v4"
+)
+
+type UserHandler struct {
+	service service.UserService
+}
+
+func NewUserHandler(service service.UserService) *UserHandler {
+	return &UserHandler{service: service}
+}
+
+// GetAllUsers godoc
+// @Summary Получить всех пользователей
+// @Description Возвращает список всех зарегистрированных пользователей
+// @Tags user
+// @Produce json
+// @Success 200 {array} dto.UsersResponseDTO
+// @Failure 500 {object} dto.ErrorResponse
+// @Router /user [get]
+func (h *UserHandler) GetAllUsers(c echo.Context) error {
+	users, err := h.service.GetAllUsers()
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, err.Error())
+	}
+	return c.JSON(http.StatusOK, users)
+}
+
+// DeleteUserById godoc
+// @Summary Удалить пользователя
+// @Description Удаляет пользователя по ID
+// @Tags user
+// @Accept json
+// @Produce json
+// @Param request body dto.DeleteUserDTO true "ID пользователя"
+// @Success 202 {object} dto.StatusResponse
+// @Failure 400 {object} dto.ErrorResponse
+// @Failure 500 {object} dto.ErrorResponse
+// @Router /user [delete]
+func (h *UserHandler) DeleteUserById(c echo.Context) error {
+	var req dto.DeleteUserDTO
+
+	if err := c.Bind(&req); err != nil {
+		return c.JSON(http.StatusBadRequest, "The request is incorrect")
+	}
+
+	err := h.service.DeleteUserById(req)
+
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, err.Error())
+	}
+
+	return c.JSON(http.StatusAccepted, dto.StatusResponse{Status: "successful"})
+}
+
+// GetUserById godoc
+// @Summary Получить пользователя по ID
+// @Description Возвращает информацию о пользователе по ID
+// @Tags user
+// @Produce json
+// @Param id path int true "User ID"
+// @Success 200 {object} database.User
+// @Failure 400 {object} dto.ErrorResponse
+// @Failure 500 {object} dto.ErrorResponse
+// @Router /user/{id} [get]
+func (h *UserHandler) GetUserById(c echo.Context) error {
+	idParam := c.Param("id")
+	id, err := strconv.Atoi(idParam)
+	if err != nil || id <= 0 {
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "invalid ID"})
+	}
+
+	user, err := h.service.GetUserById(uint(id))
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
+	}
+
+	return c.JSON(http.StatusOK, user)
+}
+
+// ChangeRoleById godoc
+// @Summary Изменить роль пользователя
+// @Description Обновляет роль пользователя
+// @Tags user
+// @Accept json
+// @Produce json
+// @Param request body dto.ChangeRoleByIdDTO true "ID и новая роль"
+// @Success 202 {object} dto.StatusResponse
+// @Failure 400 {object} dto.ErrorResponse
+// @Failure 500 {object} dto.ErrorResponse
+// @Router /user/role [put]
+func (h *UserHandler) ChangeRoleById(c echo.Context) error {
+	var req dto.ChangeRoleByIdDTO
+
+	if err := c.Bind(&req); err != nil {
+		return c.JSON(http.StatusBadRequest, "The request is incorrect")
+	}
+
+	err := h.service.ChangeRoleById(req)
+
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, err.Error())
+	}
+
+	return c.JSON(http.StatusAccepted, dto.StatusResponse{Status: "successful"})
+}
+
+// ChangePassword godoc
+// @Summary Изменить пароль пользователя
+// @Description Обновляет пароль пользователя
+// @Tags user
+// @Accept json
+// @Produce json
+// @Param request body dto.ChangePasswordDTO true "ID и новый пароль"
+// @Success 202 {object} dto.StatusResponse
+// @Failure 400 {object} dto.ErrorResponse
+// @Failure 500 {object} dto.ErrorResponse
+// @Router /user/password [put]
+func (h *UserHandler) ChangePassword(c echo.Context) error {
+	var req dto.ChangePasswordDTO
+
+	if err := c.Bind(&req); err != nil {
+		return c.JSON(http.StatusBadRequest, "The request is incorrect")
+	}
+
+	err := h.service.ChangePassword(req)
+
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, err.Error())
+	}
+
+	return c.JSON(http.StatusAccepted, dto.StatusResponse{Status: "successful"})
+}
+
+var _ = database.User{}
+
+var _ = dto.UsersResponseDTO{}
