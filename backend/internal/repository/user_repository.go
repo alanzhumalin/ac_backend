@@ -59,7 +59,7 @@ func (r *userRepository) DeleteUserById(ID uint) error {
 
 func (r *userRepository) GetUserById(ID uint) (database.User, error) {
 	var user database.User
-	err := r.db.Find(&user, ID).Error
+	err := r.db.Preload("City").Preload("Requests").Find(&user, ID).Error
 
 	return user, err
 }
