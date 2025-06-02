@@ -12,7 +12,7 @@ import (
 	"net/http"
 	"os"
 
-	echojwt "github.com/labstack/echo-jwt"
+	echojwt "github.com/labstack/echo-jwt/v4"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
 	echoSwagger "github.com/swaggo/echo-swagger"
@@ -97,7 +97,7 @@ func main() {
 
 	brand := api.Group("/brand")
 	brand.Use(echojwt.WithConfig(echojwt.Config{
-		SigningKey: []byte(cfg.JWTSecret),
+		SigningKey: []byte(cfg.JWTSecret), ContextKey: "user",
 	}))
 	brand.GET("", brandHandler.GetAllBrand)
 	brand.POST("", brandHandler.Create, middlewares.AdminRoleMiddleware)
@@ -105,7 +105,7 @@ func main() {
 
 	category := api.Group("/category")
 	category.Use(echojwt.WithConfig(echojwt.Config{
-		SigningKey: []byte(cfg.JWTSecret),
+		SigningKey: []byte(cfg.JWTSecret), ContextKey: "user",
 	}))
 	category.GET("", categoryHandler.GetAllCategory)
 	category.DELETE("", categoryHandler.DeleteCategory, middlewares.AdminRoleMiddleware)
@@ -114,7 +114,7 @@ func main() {
 
 	request := api.Group("/request")
 	request.Use(echojwt.WithConfig(echojwt.Config{
-		SigningKey: []byte(cfg.JWTSecret),
+		SigningKey: []byte(cfg.JWTSecret), ContextKey: "user",
 	}))
 	request.POST("", requestHandler.CreateNewRequest)
 	request.GET("", requestHandler.GetAllRequests, middlewares.AdminRoleMiddleware)
@@ -123,7 +123,7 @@ func main() {
 
 	product := api.Group("/product")
 	product.Use(echojwt.WithConfig(echojwt.Config{
-		SigningKey: []byte(cfg.JWTSecret),
+		SigningKey: []byte(cfg.JWTSecret), ContextKey: "user",
 	}))
 	product.POST("", productHandler.Create, middlewares.AdminRoleMiddleware)
 	product.DELETE("", productHandler.Delete, middlewares.AdminRoleMiddleware)
@@ -133,7 +133,7 @@ func main() {
 
 	user := api.Group("/user")
 	user.Use(echojwt.WithConfig(echojwt.Config{
-		SigningKey: []byte(cfg.JWTSecret),
+		SigningKey: []byte(cfg.JWTSecret), ContextKey: "user",
 	}))
 	user.GET("", userHandler.GetAllUsers, middlewares.AdminRoleMiddleware)
 	user.GET("/:id", userHandler.GetUserById)
