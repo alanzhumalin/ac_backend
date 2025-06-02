@@ -550,6 +550,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Удалить бренд
       tags:
       - brand
@@ -568,6 +570,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Получить все бренды
       tags:
       - brand
@@ -597,6 +601,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Создать новый бренд
       tags:
       - brand
@@ -627,6 +633,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Удалить категорию
       tags:
       - category
@@ -645,6 +653,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Получить все категории
       tags:
       - category
@@ -674,6 +684,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Создать новую категорию
       tags:
       - category
@@ -704,6 +716,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Создать новую подкатегорию
       tags:
       - category
@@ -734,6 +748,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Удалить город
       tags:
       - city
@@ -752,6 +768,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Получить все города
       tags:
       - city
@@ -781,6 +799,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Создать новый город
       tags:
       - city
@@ -811,6 +831,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Удаление продукта
       tags:
       - product
@@ -838,6 +860,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Получение всех продуктов
       tags:
       - product
@@ -891,6 +915,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Создание нового продукта
       tags:
       - product
@@ -952,6 +978,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Обновить товар
       tags:
       - product
@@ -1015,6 +1043,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Поиск продуктов
       tags:
       - product
@@ -1034,6 +1064,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Получить все заявки
       tags:
       - request
@@ -1064,6 +1096,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Создать новую заявку
       tags:
       - request
@@ -1096,6 +1130,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Получить заявки пользователя
       tags:
       - request
@@ -1126,6 +1162,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Изменить статус заявки
       tags:
       - request
@@ -1156,6 +1194,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Удалить пользователя
       tags:
       - user
@@ -1174,6 +1214,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Получить всех пользователей
       tags:
       - user
@@ -1201,6 +1243,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Получить пользователя по ID
       tags:
       - user
@@ -1231,6 +1275,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Изменить пароль пользователя
       tags:
       - user
@@ -1261,6 +1307,8 @@ paths:
           description: Internal Server Error
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Изменить роль пользователя
       tags:
       - user

@@ -155,6 +155,11 @@ const docTemplate = `{
         },
         "/brand": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает список всех доступных брендов",
                 "produces": [
                     "application/json"
@@ -182,6 +187,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Добавляет новый бренд в базу данных",
                 "consumes": [
                     "application/json"
@@ -226,6 +236,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Удаляет бренд по ID",
                 "consumes": [
                     "application/json"
@@ -272,6 +287,11 @@ const docTemplate = `{
         },
         "/category": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает список всех доступных категорий",
                 "produces": [
                     "application/json"
@@ -299,6 +319,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Добавляет категорию",
                 "consumes": [
                     "application/json"
@@ -343,6 +368,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Удаляет категорию по ID",
                 "consumes": [
                     "application/json"
@@ -389,6 +419,11 @@ const docTemplate = `{
         },
         "/category/subcategory": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Добавляет подкатегорию (если указан parent_id)",
                 "consumes": [
                     "application/json"
@@ -435,6 +470,11 @@ const docTemplate = `{
         },
         "/city": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает список всех доступных городов",
                 "produces": [
                     "application/json"
@@ -462,6 +502,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Добавляет новый город в базу данных",
                 "consumes": [
                     "application/json"
@@ -506,6 +551,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Удаляет город по ID",
                 "consumes": [
                     "application/json"
@@ -552,6 +602,11 @@ const docTemplate = `{
         },
         "/product": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает список продуктов с пагинацией",
                 "consumes": [
                     "application/json"
@@ -593,6 +648,11 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Обновляет поля товара, включая удаление и добавление медиафайлов",
                 "consumes": [
                     "multipart/form-data"
@@ -682,6 +742,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Создает новый продукт с медиафайлами",
                 "consumes": [
                     "multipart/form-data"
@@ -759,6 +824,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Удаляет продукт по ID",
                 "consumes": [
                     "application/json"
@@ -805,6 +875,11 @@ const docTemplate = `{
         },
         "/product/search": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Поиск продуктов по фильтрам и сортировке",
                 "consumes": [
                     "application/json"
@@ -899,6 +974,11 @@ const docTemplate = `{
         },
         "/request": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает список всех заявок в системе",
                 "produces": [
                     "application/json"
@@ -926,6 +1006,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Создаёт новую заявку с указанием пользователя, общей суммы и списка товаров (с их количеством и ценой)",
                 "consumes": [
                     "application/json"
@@ -972,6 +1057,11 @@ const docTemplate = `{
         },
         "/request/my/{id}": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает список заявок, созданных конкретным пользователем по его ID",
                 "consumes": [
                     "application/json"
@@ -1019,6 +1109,11 @@ const docTemplate = `{
         },
         "/request/status": {
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Обновляет статус определённой заявки по её ID",
                 "consumes": [
                     "application/json"
@@ -1065,6 +1160,11 @@ const docTemplate = `{
         },
         "/user": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает список всех зарегистрированных пользователей",
                 "produces": [
                     "application/json"
@@ -1092,6 +1192,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Удаляет пользователя по ID",
                 "consumes": [
                     "application/json"
@@ -1138,6 +1243,11 @@ const docTemplate = `{
         },
         "/user/password": {
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Обновляет пароль пользователя",
                 "consumes": [
                     "application/json"
@@ -1184,6 +1294,11 @@ const docTemplate = `{
         },
         "/user/role": {
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Обновляет роль пользователя",
                 "consumes": [
                     "application/json"
@@ -1230,6 +1345,11 @@ const docTemplate = `{
         },
         "/user/{id}": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает информацию о пользователе по ID",
                 "produces": [
                     "application/json"

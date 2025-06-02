@@ -27,6 +27,7 @@ func NewCategoryHandler(s service.CategoryService) *CategoryHandler {
 // @Success      201      {object}  dto.StatusResponse
 // @Failure      400      {object}  dto.ErrorResponse
 // @Failure      500      {object}  dto.ErrorResponse
+// @Security     BearerAuth
 // @Router       /category [post]
 func (h *CategoryHandler) CreateNewCategory(c echo.Context) error {
 	var req dto.CreateNewCategoryDTO
@@ -53,6 +54,7 @@ func (h *CategoryHandler) CreateNewCategory(c echo.Context) error {
 // @Success      201      {object}  dto.StatusResponse
 // @Failure      400      {object}  dto.ErrorResponse
 // @Failure      500      {object}  dto.ErrorResponse
+// @Security     BearerAuth
 // @Router       /category/subcategory [post]
 func (h *CategoryHandler) CreateNewSubCategory(c echo.Context) error {
 	var req dto.CreateNewSubCategory
@@ -78,6 +80,7 @@ func (h *CategoryHandler) CreateNewSubCategory(c echo.Context) error {
 // @Success      202      {object}  dto.StatusResponse
 // @Failure      400      {object}  dto.ErrorResponse
 // @Failure      500      {object}  dto.ErrorResponse
+// @Security     BearerAuth
 // @Router       /category [delete]
 func (h *CategoryHandler) DeleteCategory(c echo.Context) error {
 	var req dto.DeleteNewCategoryDTO
@@ -101,6 +104,7 @@ func (h *CategoryHandler) DeleteCategory(c echo.Context) error {
 // @Produce      json
 // @Success      200  {array}   database.Category
 // @Failure      500  {object}  dto.ErrorResponse
+// @Security     BearerAuth
 // @Router       /category [get]
 func (h *CategoryHandler) GetAllCategory(c echo.Context) error {
 	categories, err := h.categoryService.Get()

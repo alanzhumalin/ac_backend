@@ -7,10 +7,12 @@ import (
 	"acousticsapp/internal/handler"
 	"acousticsapp/internal/repository"
 	"acousticsapp/internal/service"
+	"acousticsapp/middlewares"
 	"log"
 	"net/http"
 	"os"
 
+	echojwt "github.com/labstack/echo-jwt"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
 	echoSwagger "github.com/swaggo/echo-swagger"
@@ -69,6 +71,13 @@ func main() {
 
 	e := echo.New()
 	e.Use(middleware.Logger())
+	e.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
+		return func(c echo.Context) error {
+			authHeader := c.Request().Header.Get("Authorization")
+			log.Println("Authorization Header:", authHeader)
+			return next(c)
+		}
+	})
 
 	e.Use(middleware.CORSWithConfig(middleware.CORSConfig{
 		AllowOrigins: []string{"*"},
@@ -89,44 +98,55 @@ func main() {
 	auth.POST("/refresh", authHandler.Refresh)
 
 	city := api.Group("/city")
-
 	city.GET("", cityHandler.GetAllCities)
-	city.POST("", cityHandler.CreateNewCity)
-	city.DELETE("", cityHandler.DeleteCity)
+	city.POST("", cityHandler.CreateNewCity, middlewares.AdminRoleMiddleware)
+	city.DELETE("", cityHandler.DeleteCity, middlewares.AdminRoleMiddleware)
 
 	brand := api.Group("/brand")
-
+	brand.Use(echojwt.WithConfig(echojwt.Config{
+		SigningKey: []byte(cfg.JWTSecret),
+	}))
 	brand.GET("", brandHandler.GetAllBrand)
-	brand.POST("", brandHandler.Create)
-	brand.DELETE("", brandHandler.Delete)
+	brand.POST("", brandHandler.Create, middlewares.AdminRoleMiddleware)
+	brand.DELETE("", brandHandler.Delete, middlewares.AdminRoleMiddleware)
 
 	category := api.Group("/category")
+	category.Use(echojwt.WithConfig(echojwt.Config{
+		SigningKey: []byte(cfg.JWTSecret),
+	}))
 	category.GET("", categoryHandler.GetAllCategory)
-	category.DELETE("", categoryHandler.DeleteCategory)
-	category.POST("", categoryHandler.CreateNewCategory)
-	category.POST("/subcategory", categoryHandler.CreateNewSubCategory)
+	category.DELETE("", categoryHandler.DeleteCategory, middlewares.AdminRoleMiddleware)
+	category.POST("", categoryHandler.CreateNewCategory, middlewares.AdminRoleMiddleware)
+	category.POST("/subcategory", categoryHandler.CreateNewSubCategory, middlewares.AdminRoleMiddleware)
 
 	request := api.Group("/request")
-
+	request.Use(echojwt.WithConfig(echojwt.Config{
+		SigningKey: []byte(cfg.JWTSecret),
+	}))
 	request.POST("", requestHandler.CreateNewRequest)
-	request.GET("", requestHandler.GetAllRequests)
-	request.PUT("/status", requestHandler.ChangeRequestStatus)
+	request.GET("", requestHandler.GetAllRequests, middlewares.AdminRoleMiddleware)
+	request.PUT("/status", requestHandler.ChangeRequestStatus, middlewares.AdminRoleMiddleware)
 	request.GET("/my/:id", requestHandler.GetMyRequests)
 
 	product := api.Group("/product")
-
-	product.POST("", productHandler.Create)
-	product.DELETE("", productHandler.Delete)
+	product.Use(echojwt.WithConfig(echojwt.Config{
+		SigningKey: []byte(cfg.JWTSecret),
+	}))
+	product.POST("", productHandler.Create, middlewares.AdminRoleMiddleware)
+	product.DELETE("", productHandler.Delete, middlewares.AdminRoleMiddleware)
 	product.GET("", productHandler.GetAllProducts)
 	product.GET("/search", productHandler.SearchProducts)
-	product.PUT("", productHandler.UpdateProduct)
+	product.PUT("", productHandler.UpdateProduct, middlewares.AdminRoleMiddleware)
 
 	user := api.Group("/user")
-	user.GET("", userHandler.GetAllUsers)
+	user.Use(echojwt.WithConfig(echojwt.Config{
+		SigningKey: []byte(cfg.JWTSecret),
+	}))
+	user.GET("", userHandler.GetAllUsers, middlewares.AdminRoleMiddleware)
 	user.GET("/:id", userHandler.GetUserById)
-	user.DELETE("", userHandler.DeleteUserById)
+	user.DELETE("", userHandler.DeleteUserById, middlewares.AdminRoleMiddleware)
 	user.PUT("/password", userHandler.ChangePassword)
-	user.PUT("/role", userHandler.ChangeRoleById)
+	user.PUT("/role", userHandler.ChangeRoleById, middlewares.AdminRoleMiddleware)
 
 	e.Logger.Fatal(e.Start(":" + port))
 

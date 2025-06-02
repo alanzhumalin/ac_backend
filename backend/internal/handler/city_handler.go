@@ -27,6 +27,7 @@ func NewCityHandler(s service.CityService) *CityHandler {
 // @Success      201      {object}  dto.StatusResponse
 // @Failure      400      {object}  dto.ErrorResponse
 // @Failure      500      {object}  dto.ErrorResponse
+// @Security     BearerAuth
 // @Router       /city [post]
 func (h *CityHandler) CreateNewCity(c echo.Context) error {
 	var req dto.CreateNewCityDTO
@@ -56,6 +57,7 @@ func (h *CityHandler) CreateNewCity(c echo.Context) error {
 // @Success      202      {object}  dto.StatusResponse
 // @Failure      400      {object}  dto.ErrorResponse
 // @Failure      500      {object}  dto.ErrorResponse
+// @Security     BearerAuth
 // @Router       /city [delete]
 func (h *CityHandler) DeleteCity(c echo.Context) error {
 	var req dto.DeleteCityDTO
@@ -81,6 +83,7 @@ func (h *CityHandler) DeleteCity(c echo.Context) error {
 // @Produce      json
 // @Success      200  {array}   database.City
 // @Failure      500  {object}  dto.ErrorResponse
+// @Security     BearerAuth
 // @Router       /city [get]
 func (h *CityHandler) GetAllCities(c echo.Context) error {
 	cities, err := h.cityService.GetAllCities()

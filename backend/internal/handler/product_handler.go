@@ -40,6 +40,7 @@ func NewProductHandler(service service.ProductService) *ProductHandler {
 // @Success 201 {object} dto.StatusResponse
 // @Failure 400 {object} dto.ErrorResponse
 // @Failure 500 {object} dto.ErrorResponse
+// @Security     BearerAuth
 // @Router /product [post]
 func (h *ProductHandler) Create(c echo.Context) error {
 	err := c.Request().ParseMultipartForm(20 << 20)
@@ -126,6 +127,7 @@ func (h *ProductHandler) Create(c echo.Context) error {
 // @Success 200 {object} dto.StatusResponse
 // @Failure 400 {object} dto.ErrorResponse
 // @Failure 500 {object} dto.ErrorResponse
+// @Security     BearerAuth
 // @Router /product [delete]
 func (h *ProductHandler) Delete(c echo.Context) error {
 	var req dto.DeleteProductDTO
@@ -154,6 +156,7 @@ func (h *ProductHandler) Delete(c echo.Context) error {
 // @Param limit query int false "Количество элементов на странице"
 // @Success 200 {object} dto.PaginatedProductsResponse
 // @Failure 500 {object} dto.ErrorResponse
+// @Security     BearerAuth
 // @Router /product [get]
 func (h *ProductHandler) GetAllProducts(c echo.Context) error {
 	page, _ := strconv.Atoi(c.QueryParam("page"))
@@ -197,6 +200,7 @@ func (h *ProductHandler) GetAllProducts(c echo.Context) error {
 // @Param limit query int false "Количество элементов на странице"
 // @Success 200 {object} dto.PaginatedProductsResponse
 // @Failure 500 {object} dto.ErrorResponse
+// @Security     BearerAuth
 // @Router /product/search [get]
 func (h *ProductHandler) SearchProducts(c echo.Context) error {
 	brandID, _ := strconv.ParseUint(c.QueryParam("brand_id"), 10, 32)
@@ -262,6 +266,7 @@ func (h *ProductHandler) SearchProducts(c echo.Context) error {
 // @Success      202 {object} dto.StatusResponse
 // @Failure      400 {object} dto.ErrorResponse
 // @Failure      500 {object} dto.ErrorResponse
+// @Security     BearerAuth
 // @Router       /product [put]
 func (h *ProductHandler) UpdateProduct(c echo.Context) error {
 	err := c.Request().ParseMultipartForm(20 << 20)

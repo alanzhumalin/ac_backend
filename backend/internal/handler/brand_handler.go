@@ -27,6 +27,7 @@ func NewBrandHandler(s service.BrandService) BrandHandler {
 // @Success      201      {object}  dto.StatusResponse
 // @Failure      400      {object}  dto.ErrorResponse
 // @Failure      500      {object}  dto.ErrorResponse
+// @Security     BearerAuth
 // @Router       /brand [post]
 func (h *BrandHandler) Create(c echo.Context) error {
 	var req dto.CreateNewBrandDTO
@@ -53,6 +54,7 @@ func (h *BrandHandler) Create(c echo.Context) error {
 // @Success      202      {object}  dto.StatusResponse
 // @Failure      400      {object}  dto.ErrorResponse
 // @Failure      500      {object}  dto.ErrorResponse
+// @Security     BearerAuth
 // @Router       /brand [delete]
 func (h *BrandHandler) Delete(c echo.Context) error {
 	var req dto.DeleteBrandDTO
@@ -77,6 +79,7 @@ func (h *BrandHandler) Delete(c echo.Context) error {
 // @Produce      json
 // @Success      200  {array}   database.Brand
 // @Failure      500  {object}  dto.ErrorResponse
+// @Security     BearerAuth
 // @Router       /brand [get]
 func (h *BrandHandler) GetAllBrand(c echo.Context) error {
 	brands, err := h.brandService.GetAllBrand()

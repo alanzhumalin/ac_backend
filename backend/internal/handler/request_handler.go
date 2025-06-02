@@ -28,6 +28,7 @@ func NewRequestHandler(service service.RequestService) *RequestHandler {
 // @Success 201 {object} dto.StatusResponse
 // @Failure 400 {object} dto.ErrorResponse
 // @Failure 500 {object} dto.ErrorResponse
+// @Security     BearerAuth
 // @Router /request [post]
 func (h *RequestHandler) CreateNewRequest(c echo.Context) error {
 	var req dto.CreateRequest
@@ -49,6 +50,7 @@ func (h *RequestHandler) CreateNewRequest(c echo.Context) error {
 // @Produce json
 // @Success 200 {array} dto.RequestSimpleDTO
 // @Failure 500 {object} dto.ErrorResponse
+// @Security     BearerAuth
 // @Router /request [get]
 func (h *RequestHandler) GetAllRequests(c echo.Context) error {
 	requests, err := h.requestService.GetAllRequests()
@@ -69,6 +71,7 @@ func (h *RequestHandler) GetAllRequests(c echo.Context) error {
 // @Success 200 {object} dto.StatusResponse
 // @Failure 400 {object} dto.ErrorResponse
 // @Failure 500 {object} dto.ErrorResponse
+// @Security     BearerAuth
 // @Router /request/status [put]
 func (h *RequestHandler) ChangeRequestStatus(c echo.Context) error {
 	var req dto.ChangeRequestStatus
@@ -95,6 +98,7 @@ func (h *RequestHandler) ChangeRequestStatus(c echo.Context) error {
 // @Success 200 {array} database.Request
 // @Failure 400 {object} dto.ErrorResponse
 // @Failure 500 {object} dto.ErrorResponse
+// @Security     BearerAuth
 // @Router /request/my/{id} [get]
 func (h *RequestHandler) GetMyRequests(c echo.Context) error {
 	idParam := c.Param("id")

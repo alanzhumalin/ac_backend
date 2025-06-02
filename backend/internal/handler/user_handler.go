@@ -25,6 +25,7 @@ func NewUserHandler(service service.UserService) *UserHandler {
 // @Produce json
 // @Success 200 {array} dto.UsersResponseDTO
 // @Failure 500 {object} dto.ErrorResponse
+// @Security     BearerAuth
 // @Router /user [get]
 func (h *UserHandler) GetAllUsers(c echo.Context) error {
 	users, err := h.service.GetAllUsers()
@@ -44,6 +45,7 @@ func (h *UserHandler) GetAllUsers(c echo.Context) error {
 // @Success 202 {object} dto.StatusResponse
 // @Failure 400 {object} dto.ErrorResponse
 // @Failure 500 {object} dto.ErrorResponse
+// @Security     BearerAuth
 // @Router /user [delete]
 func (h *UserHandler) DeleteUserById(c echo.Context) error {
 	var req dto.DeleteUserDTO
@@ -70,6 +72,7 @@ func (h *UserHandler) DeleteUserById(c echo.Context) error {
 // @Success 200 {object} dto.UsersResponseDTO
 // @Failure 400 {object} dto.ErrorResponse
 // @Failure 500 {object} dto.ErrorResponse
+// @Security     BearerAuth
 // @Router /user/{id} [get]
 func (h *UserHandler) GetUserById(c echo.Context) error {
 	idParam := c.Param("id")
@@ -96,6 +99,7 @@ func (h *UserHandler) GetUserById(c echo.Context) error {
 // @Success 202 {object} dto.StatusResponse
 // @Failure 400 {object} dto.ErrorResponse
 // @Failure 500 {object} dto.ErrorResponse
+// @Security     BearerAuth
 // @Router /user/role [put]
 func (h *UserHandler) ChangeRoleById(c echo.Context) error {
 	var req dto.ChangeRoleByIdDTO
@@ -123,6 +127,7 @@ func (h *UserHandler) ChangeRoleById(c echo.Context) error {
 // @Success 202 {object} dto.StatusResponse
 // @Failure 400 {object} dto.ErrorResponse
 // @Failure 500 {object} dto.ErrorResponse
+// @Security     BearerAuth
 // @Router /user/password [put]
 func (h *UserHandler) ChangePassword(c echo.Context) error {
 	var req dto.ChangePasswordDTO
