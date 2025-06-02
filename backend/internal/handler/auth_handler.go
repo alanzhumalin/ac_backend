@@ -50,7 +50,7 @@ func (h *AuthHandler) Register(c echo.Context) error {
 // @Accept       json
 // @Produce      json
 // @Param        request  body      dto.LoginRequestDTO  true  "Данные логина"
-// @Success      200      {object}  dto.AuthResponseDTO
+// @Success      200      {object}  dto.TokenPair
 // @Failure      400      {object}  dto.ErrorResponse
 // @Failure      401      {object}  dto.ErrorResponse
 // @Router       /auth/login [post]
@@ -60,17 +60,12 @@ func (h *AuthHandler) Login(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "неправильный формат запроса"})
 	}
 
-	user, tokens, err := h.authService.Login(&req)
+	tokens, err := h.authService.Login(&req)
 	if err != nil {
 		return c.JSON(http.StatusUnauthorized, dto.ErrorResponse{Error: err.Error()})
 	}
 
-	response := dto.AuthResponseDTO{
-		User:      dto.ToUserResponseDTO(user),
-		TokenPair: *tokens,
-	}
-
-	return c.JSON(http.StatusOK, response)
+	return c.JSON(http.StatusOK, tokens)
 }
 
 // Refresh godoc
@@ -100,3 +95,4 @@ func (h *AuthHandler) Refresh(c echo.Context) error {
 
 var _ = dto.ErrorResponse{}
 var _ = dto.AccessTokenResponse{}
+var _ = dto.TokenPair{}

@@ -15,7 +15,7 @@ import (
 
 type AuthService interface {
 	Register(req *dto.RegisterRequestDTO) (*dto.TokenPair, error)
-	Login(req *dto.LoginRequestDTO) (*database.User, *dto.TokenPair, error)
+	Login(req *dto.LoginRequestDTO) (*dto.TokenPair, error)
 	Refresh(tokenStr string) (string, error)
 }
 
@@ -61,22 +61,22 @@ func (s *authService) Register(req *dto.RegisterRequestDTO) (*dto.TokenPair, err
 	return tokens, nil
 }
 
-func (s *authService) Login(req *dto.LoginRequestDTO) (*database.User, *dto.TokenPair, error) {
+func (s *authService) Login(req *dto.LoginRequestDTO) (*dto.TokenPair, error) {
 	user, err := s.repo.FindByPhone(req.Phone)
 	if err != nil {
-		return nil, nil, errors.New("пользователь не найден")
+		return nil, errors.New("user not found")
 	}
 
 	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err != nil {
-		return nil, nil, errors.New("неверный пароль")
+		return nil, errors.New("password not correct")
 	}
 
 	tokens, err := utilsbor.GenerateTokenPair(user.ID, user.Role)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 
-	return user, tokens, nil
+	return tokens, nil
 }
 
 func (s *authService) Refresh(tokenStr string) (string, error) {

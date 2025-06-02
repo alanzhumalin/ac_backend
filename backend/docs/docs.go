@@ -43,7 +43,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/acousticsapp_internal_dto.AuthResponseDTO"
+                            "$ref": "#/definitions/acousticsapp_internal_dto.TokenPair"
                         }
                     },
                     "400": {
@@ -1610,17 +1610,6 @@ const docTemplate = `{
                 }
             }
         },
-        "acousticsapp_internal_dto.AuthResponseDTO": {
-            "type": "object",
-            "properties": {
-                "token": {
-                    "$ref": "#/definitions/acousticsapp_internal_dto.TokenPair"
-                },
-                "user": {
-                    "$ref": "#/definitions/acousticsapp_internal_dto.UserResponseDTO"
-                }
-            }
-        },
         "acousticsapp_internal_dto.ChangePasswordDTO": {
             "type": "object",
             "properties": {
@@ -1972,38 +1961,6 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "refresh_token": {
-                    "type": "string"
-                }
-            }
-        },
-        "acousticsapp_internal_dto.UserResponseDTO": {
-            "type": "object",
-            "properties": {
-                "city_id": {
-                    "type": "integer"
-                },
-                "created_at": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "integer"
-                },
-                "most_watched_category": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "phone": {
-                    "type": "string"
-                },
-                "role": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string"
-                },
-                "surname": {
                     "type": "string"
                 }
             }

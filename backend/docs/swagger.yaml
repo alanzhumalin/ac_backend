@@ -143,13 +143,6 @@ definitions:
       access_token:
         type: string
     type: object
-  acousticsapp_internal_dto.AuthResponseDTO:
-    properties:
-      token:
-        $ref: '#/definitions/acousticsapp_internal_dto.TokenPair'
-      user:
-        $ref: '#/definitions/acousticsapp_internal_dto.UserResponseDTO'
-    type: object
   acousticsapp_internal_dto.ChangePasswordDTO:
     properties:
       id:
@@ -378,27 +371,6 @@ definitions:
       refresh_token:
         type: string
     type: object
-  acousticsapp_internal_dto.UserResponseDTO:
-    properties:
-      city_id:
-        type: integer
-      created_at:
-        type: string
-      id:
-        type: integer
-      most_watched_category:
-        type: string
-      name:
-        type: string
-      phone:
-        type: string
-      role:
-        type: string
-      status:
-        type: string
-      surname:
-        type: string
-    type: object
   acousticsapp_internal_dto.UsersResponseDTO:
     properties:
       city:
@@ -451,7 +423,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/acousticsapp_internal_dto.AuthResponseDTO'
+            $ref: '#/definitions/acousticsapp_internal_dto.TokenPair'
         "400":
           description: Bad Request
           schema:

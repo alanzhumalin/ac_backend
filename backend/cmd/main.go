@@ -71,13 +71,6 @@ func main() {
 
 	e := echo.New()
 	e.Use(middleware.Logger())
-	e.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
-		return func(c echo.Context) error {
-			authHeader := c.Request().Header.Get("Authorization")
-			log.Println("Authorization Header:", authHeader)
-			return next(c)
-		}
-	})
 
 	e.Use(middleware.CORSWithConfig(middleware.CORSConfig{
 		AllowOrigins: []string{"*"},
