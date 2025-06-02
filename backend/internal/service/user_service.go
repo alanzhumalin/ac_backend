@@ -1,7 +1,6 @@
 package service
 
 import (
-	"acousticsapp/internal/database"
 	"acousticsapp/internal/dto"
 	"acousticsapp/internal/repository"
 )
@@ -9,7 +8,7 @@ import (
 type UserService interface {
 	GetAllUsers() ([]dto.UsersResponseDTO, error)
 	DeleteUserById(dto.DeleteUserDTO) error
-	GetUserById(ID uint) (database.User, error)
+	GetUserById(ID uint) (dto.UsersResponseDTO, error)
 	ChangeRoleById(dto.ChangeRoleByIdDTO) error
 	ChangePassword(dto.ChangePasswordDTO) error
 }
@@ -27,15 +26,13 @@ func (s userService) GetAllUsers() ([]dto.UsersResponseDTO, error) {
 }
 
 func (s userService) DeleteUserById(d dto.DeleteUserDTO) error {
-	err := s.repo.DeleteUserById(d.ID)
+	return s.repo.DeleteUserById(d.ID)
 
-	return err
 }
 
-func (s userService) GetUserById(ID uint) (database.User, error) {
-	user, err := s.repo.GetUserById(ID)
+func (s userService) GetUserById(ID uint) (dto.UsersResponseDTO, error) {
+	return s.repo.GetUserById(ID)
 
-	return user, err
 }
 
 func (s userService) ChangeRoleById(d dto.ChangeRoleByIdDTO) error {

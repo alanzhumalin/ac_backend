@@ -1162,7 +1162,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/acousticsapp_internal_database.User"
+                            "$ref": "#/definitions/acousticsapp_internal_dto.UsersResponseDTO"
                         }
                     },
                     "400": {
@@ -1445,6 +1445,17 @@ const docTemplate = `{
                 }
             }
         },
+        "acousticsapp_internal_dto.CitySimpleDTO": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
         "acousticsapp_internal_dto.CreateNewBrandDTO": {
             "type": "object",
             "properties": {
@@ -1633,6 +1644,110 @@ const docTemplate = `{
                 }
             }
         },
+        "acousticsapp_internal_dto.RequestItemDTO": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "price": {
+                    "type": "number"
+                },
+                "product": {
+                    "$ref": "#/definitions/acousticsapp_internal_dto.SimpleProductDTO"
+                },
+                "product_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "acousticsapp_internal_dto.RequestSimpleDTO": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/acousticsapp_internal_dto.RequestItemDTO"
+                    }
+                },
+                "status": {
+                    "type": "string"
+                },
+                "total": {
+                    "type": "number"
+                }
+            }
+        },
+        "acousticsapp_internal_dto.SimpleCategoryDTO": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "image_url": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "acousticsapp_internal_dto.SimpleProductDTO": {
+            "type": "object",
+            "properties": {
+                "brand": {
+                    "$ref": "#/definitions/acousticsapp_internal_database.Brand"
+                },
+                "brand_id": {
+                    "type": "integer"
+                },
+                "category": {
+                    "$ref": "#/definitions/acousticsapp_internal_dto.SimpleCategoryDTO"
+                },
+                "category_id": {
+                    "type": "integer"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "media": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/acousticsapp_internal_database.ProductMedia"
+                    }
+                },
+                "name": {
+                    "type": "string"
+                },
+                "price": {
+                    "type": "number"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "view_count": {
+                    "type": "integer"
+                }
+            }
+        },
         "acousticsapp_internal_dto.StatusResponse": {
             "type": "object",
             "properties": {
@@ -1688,7 +1803,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "city": {
-                    "$ref": "#/definitions/acousticsapp_internal_database.City"
+                    "$ref": "#/definitions/acousticsapp_internal_dto.CitySimpleDTO"
                 },
                 "city_id": {
                     "type": "integer"
@@ -1711,7 +1826,7 @@ const docTemplate = `{
                 "requests": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/acousticsapp_internal_database.Request"
+                        "$ref": "#/definitions/acousticsapp_internal_dto.RequestSimpleDTO"
                     }
                 },
                 "role": {

@@ -2,6 +2,7 @@ package dto
 
 import (
 	"acousticsapp/internal/database"
+	"time"
 )
 
 type CreateProductDTO struct {
@@ -38,4 +39,36 @@ type CreatedProductResponseDTO struct {
 	Price       float64 `json:"price"`
 	BrandID     uint    `json:"brand_id"`
 	CategoryID  uint    `json:"category_id"`
+}
+
+type SimpleProductDTO struct {
+	ID          uint                    `json:"id"`
+	Name        string                  `json:"name"`
+	Description string                  `json:"description"`
+	Price       float64                 `json:"price"`
+	BrandID     uint                    `json:"brand_id"`
+	Brand       database.Brand          `json:"brand"`
+	CategoryID  uint                    `json:"category_id"`
+	Category    SimpleCategoryDTO       `json:"category"`
+	Media       []database.ProductMedia `json:"media"`
+	ViewCount   uint                    `json:"view_count"`
+	CreatedAt   time.Time               `json:"created_at"`
+	UpdatedAt   time.Time               `json:"updated_at"`
+}
+
+func toSimpleProductDTO(d database.Product) SimpleProductDTO {
+	return SimpleProductDTO{
+		ID:          d.ID,
+		Name:        d.Name,
+		Description: d.Description,
+		Price:       d.Price,
+		BrandID:     d.BrandID,
+		Brand:       d.Brand,
+		CategoryID:  d.CategoryID,
+		Category:    toSimpleCategoryDTO(d.Category),
+		Media:       d.Media,
+		ViewCount:   d.ViewCount,
+		CreatedAt:   d.CreatedAt,
+		UpdatedAt:   d.UpdatedAt,
+	}
 }

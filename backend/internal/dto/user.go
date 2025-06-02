@@ -1,6 +1,7 @@
 package dto
 
 import (
+	"acousticsapp/internal/database"
 	"time"
 )
 
@@ -10,9 +11,10 @@ type UsersResponseDTO struct {
 	Surname             string             `json:"surname"`
 	Phone               string             `json:"phone"`
 	Status              string             `json:"status"`
+	CityID              uint               `json:"city_id"`
 	City                CitySimpleDTO      `json:"city"`
 	Role                string             `json:"role"`
-	MostWatchedCategory *string            `json:"most_watched_category,omitempty"`
+	MostWatchedCategory *string            `json:"most_watched_category"`
 	Requests            []RequestSimpleDTO `json:"requests"`
 	CreatedAt           time.Time          `json:"created_at"`
 }
@@ -29,4 +31,25 @@ type ChangePasswordDTO struct {
 
 type DeleteUserDTO struct {
 	ID uint `json:"id"`
+}
+
+func ToUsersResponseDTO(u database.User) UsersResponseDTO {
+	var requests []RequestSimpleDTO
+	for _, r := range u.Requests {
+		requests = append(requests, toRequestResponseDTO(r))
+	}
+
+	return UsersResponseDTO{
+		ID:                  u.ID,
+		Name:                u.Name,
+		Surname:             u.Surname,
+		Phone:               u.Phone,
+		Status:              u.Status,
+		CityID:              u.CityID,
+		City:                CitySimpleDTO{ID: u.City.ID, Name: u.City.Name},
+		Role:                u.Role,
+		MostWatchedCategory: u.MostWatchedCategory,
+		Requests:            requests,
+		CreatedAt:           u.CreatedAt,
+	}
 }

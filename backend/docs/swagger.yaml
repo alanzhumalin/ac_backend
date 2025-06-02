@@ -171,6 +171,13 @@ definitions:
       role:
         type: string
     type: object
+  acousticsapp_internal_dto.CitySimpleDTO:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
   acousticsapp_internal_dto.CreateNewBrandDTO:
     properties:
       image_url:
@@ -291,6 +298,74 @@ definitions:
       surname:
         type: string
     type: object
+  acousticsapp_internal_dto.RequestItemDTO:
+    properties:
+      count:
+        type: integer
+      id:
+        type: integer
+      price:
+        type: number
+      product:
+        $ref: '#/definitions/acousticsapp_internal_dto.SimpleProductDTO'
+      product_id:
+        type: integer
+    type: object
+  acousticsapp_internal_dto.RequestSimpleDTO:
+    properties:
+      address:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      items:
+        items:
+          $ref: '#/definitions/acousticsapp_internal_dto.RequestItemDTO'
+        type: array
+      status:
+        type: string
+      total:
+        type: number
+    type: object
+  acousticsapp_internal_dto.SimpleCategoryDTO:
+    properties:
+      id:
+        type: integer
+      image_url:
+        type: string
+      name:
+        type: string
+    type: object
+  acousticsapp_internal_dto.SimpleProductDTO:
+    properties:
+      brand:
+        $ref: '#/definitions/acousticsapp_internal_database.Brand'
+      brand_id:
+        type: integer
+      category:
+        $ref: '#/definitions/acousticsapp_internal_dto.SimpleCategoryDTO'
+      category_id:
+        type: integer
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: integer
+      media:
+        items:
+          $ref: '#/definitions/acousticsapp_internal_database.ProductMedia'
+        type: array
+      name:
+        type: string
+      price:
+        type: number
+      updated_at:
+        type: string
+      view_count:
+        type: integer
+    type: object
   acousticsapp_internal_dto.StatusResponse:
     properties:
       status:
@@ -327,7 +402,7 @@ definitions:
   acousticsapp_internal_dto.UsersResponseDTO:
     properties:
       city:
-        $ref: '#/definitions/acousticsapp_internal_database.City'
+        $ref: '#/definitions/acousticsapp_internal_dto.CitySimpleDTO'
       city_id:
         type: integer
       created_at:
@@ -342,7 +417,7 @@ definitions:
         type: string
       requests:
         items:
-          $ref: '#/definitions/acousticsapp_internal_database.Request'
+          $ref: '#/definitions/acousticsapp_internal_dto.RequestSimpleDTO'
         type: array
       role:
         type: string
@@ -1056,7 +1131,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/acousticsapp_internal_database.User'
+            $ref: '#/definitions/acousticsapp_internal_dto.UsersResponseDTO'
         "400":
           description: Bad Request
           schema:

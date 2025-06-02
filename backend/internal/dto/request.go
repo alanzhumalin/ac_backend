@@ -23,28 +23,19 @@ type CreateRequest struct {
 	CityID  uint                `json:"city_id"`
 }
 type RequestSimpleDTO struct {
-	ID      uint             `json:"id"`
-	Total   float64          `json:"total"`
-	Status  string           `json:"status"`
-	Address string           `json:"address"`
-	Items   []RequestItemDTO `json:"items"`
-
-	CreatedAt time.Time `json:"created_at"`
+	ID        uint             `json:"id"`
+	Total     float64          `json:"total"`
+	Status    string           `json:"status"`
+	Address   string           `json:"address"`
+	Items     []RequestItemDTO `json:"items"`
+	CreatedAt time.Time        `json:"created_at"`
 }
 type RequestItemDTO struct {
-	ID        uint    `json:"id"`
-	ProductID uint    `json:"product_id"`
-	Count     uint    `json:"count"`
-	Price     float64 `json:"price"`
-}
-
-func toRequestItemDTO(d database.RequestItem) RequestItemDTO {
-	return RequestItemDTO{
-		ID:        d.ID,
-		ProductID: d.ProductID,
-		Count:     d.Count,
-		Price:     d.Price,
-	}
+	ID        uint             `json:"id"`
+	ProductID uint             `json:"product_id"`
+	Product   SimpleProductDTO `json:"product"`
+	Count     uint             `json:"count"`
+	Price     float64          `json:"price"`
 }
 
 func toRequestResponseDTO(d database.Request) RequestSimpleDTO {
@@ -54,6 +45,20 @@ func toRequestResponseDTO(d database.Request) RequestSimpleDTO {
 		Status:    d.Status,
 		Address:   d.Address,
 		CreatedAt: d.CreatedAt,
-		Items:     d.Items,
+		Items:     toRequestItemDTO(d.Items),
 	}
+}
+
+func toRequestItemDTO(items []database.RequestItem) []RequestItemDTO {
+	var result []RequestItemDTO
+	for _, item := range items {
+		result = append(result, RequestItemDTO{
+			ID:        item.ID,
+			ProductID: item.ProductID,
+			Product:   toSimpleProductDTO(item.Product),
+			Count:     item.Count,
+			Price:     item.Price,
+		})
+	}
+	return result
 }

@@ -11,7 +11,7 @@ import (
 type UserRepository interface {
 	GetAllUsers() ([]dto.UsersResponseDTO, error)
 	DeleteUserById(ID uint) error
-	GetUserById(ID uint) (database.User, error)
+	GetUserById(ID uint) (dto.UsersResponseDTO, error)
 	ChangeRoleById(ID uint, Role string) error
 	ChangePassword(ID uint, Password string) error
 }
@@ -29,25 +29,20 @@ func (r *userRepository) GetAllUsers() ([]dto.UsersResponseDTO, error) {
 
 	err := r.db.
 		Preload("City").
-		Preload("Requests").
+		Preload("Requests.Items.Product.Category").
+		Preload("Requests.Items.Product.Brand").Preload("Requests.Items.Product.Media").
 		Find(&users).Error
+
+	if err != nil {
+		return nil, err
+	}
 
 	var result []dto.UsersResponseDTO
 	for _, u := range users {
-		result = append(result, dto.UsersResponseDTO{
-			ID:                  u.ID,
-			Name:                u.Name,
-			Surname:             u.Surname,
-			Phone:               u.Phone,
-			Status:              u.Status,
-			Role:                u.Role,
-			MostWatchedCategory: u.MostWatchedCategory,
-			Requests:            u.Requests,
-			CreatedAt:           u.CreatedAt,
-		})
+		result = append(result, dto.ToUsersResponseDTO(u))
 	}
 
-	return result, err
+	return result, nil
 }
 
 func (r *userRepository) DeleteUserById(ID uint) error {
@@ -55,11 +50,21 @@ func (r *userRepository) DeleteUserById(ID uint) error {
 	return err
 }
 
-func (r *userRepository) GetUserById(ID uint) (database.User, error) {
+func (r *userRepository) GetUserById(ID uint) (dto.UsersResponseDTO, error) {
 	var user database.User
-	err := r.db.Preload("City").Preload("Requests").Find(&user, ID).Error
 
-	return user, err
+	err := r.db.
+		Preload("City").
+		Preload("Requests.Items.Product.Category").
+		Preload("Requests.Items.Product.Brand").
+		Preload("Requests.Items.Product.Media").
+		First(&user, ID).Error
+
+	if err != nil {
+		return dto.UsersResponseDTO{}, err
+	}
+
+	return dto.ToUsersResponseDTO(user), nil
 }
 
 func (r *userRepository) ChangeRoleById(ID uint, Role string) error {

@@ -67,7 +67,7 @@ func (h *UserHandler) DeleteUserById(c echo.Context) error {
 // @Tags user
 // @Produce json
 // @Param id path int true "User ID"
-// @Success 200 {object} database.User
+// @Success 200 {object} dto.UsersResponseDTO
 // @Failure 400 {object} dto.ErrorResponse
 // @Failure 500 {object} dto.ErrorResponse
 // @Router /user/{id} [get]
