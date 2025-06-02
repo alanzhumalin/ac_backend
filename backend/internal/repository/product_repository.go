@@ -2,6 +2,7 @@ package repository
 
 import (
 	"acousticsapp/internal/database"
+	"acousticsapp/internal/dto"
 	"strings"
 
 	"gorm.io/gorm"
@@ -18,6 +19,8 @@ type ProductRepository interface {
 		sortBy, order string,
 		limit, offset int,
 	) ([]database.Product, int64, error)
+	ChangeProductDetails(d dto.ChangeProductDetailDTO) error
+	Update(p *database.Product, deleteMediaIDs []uint, newMedia []dto.ProductMedia) error
 }
 
 type productRepository struct {
@@ -26,6 +29,16 @@ type productRepository struct {
 
 func NewProductRepository(db *gorm.DB) ProductRepository {
 	return &productRepository{db: db}
+}
+
+func (r *productRepository) ChangeProductDetails(d dto.ChangeProductDetailDTO) error {
+	return r.db.Model(&database.Product{}).Where("id = ?", d.ID).Updates(database.Product{
+		Name:        d.Name,
+		Description: d.Description,
+		Price:       d.Price,
+		BrandID:     d.BrandID,
+		CategoryID:  d.CategoryID,
+	}).Error
 }
 
 func (r *productRepository) Create(p *database.Product) error {
@@ -98,4 +111,36 @@ func (r *productRepository) GetFilteredSortedProducts(
 		Find(&products).Error
 
 	return products, total, err
+}
+func (r *productRepository) Update(p *database.Product, deleteMediaIDs []uint, newMedia []dto.ProductMedia) error {
+	tx := r.db.Begin()
+
+	if err := tx.Model(&database.Product{}).Where("id = ?", p.ID).Updates(p).Error; err != nil {
+		tx.Rollback()
+		return err
+	}
+
+	if len(deleteMediaIDs) > 0 {
+		if err := tx.Where("id IN ?", deleteMediaIDs).Delete(&database.ProductMedia{}).Error; err != nil {
+			tx.Rollback()
+			return err
+		}
+	}
+
+	if len(newMedia) > 0 {
+		var records []database.ProductMedia
+		for _, m := range newMedia {
+			records = append(records, database.ProductMedia{
+				ProductID: p.ID,
+				MediaURL:  m.MediaURL,
+				MediaType: m.MediaType,
+			})
+		}
+		if err := tx.Create(&records).Error; err != nil {
+			tx.Rollback()
+			return err
+		}
+	}
+
+	return tx.Commit().Error
 }

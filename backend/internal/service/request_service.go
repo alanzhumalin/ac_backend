@@ -9,7 +9,7 @@ import (
 
 type RequestService interface {
 	CreateNewRequest(*dto.CreateRequest) error
-	GetAllRequests() ([]database.Request, error)
+	GetAllRequests() ([]dto.RequestSimpleDTO, error)
 	ChangeStatusRequest(*dto.ChangeRequestStatus) error
 	GetMyRequests(id uint) ([]database.Request, error)
 }
@@ -52,7 +52,7 @@ func (s requestService) CreateNewRequest(d *dto.CreateRequest) error {
 	return nil
 }
 
-func (s requestService) GetAllRequests() ([]database.Request, error) {
+func (s requestService) GetAllRequests() ([]dto.RequestSimpleDTO, error) {
 	return s.repo.GetAllRequests()
 }
 

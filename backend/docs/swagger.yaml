@@ -894,6 +894,67 @@ paths:
       summary: Создание нового продукта
       tags:
       - product
+    put:
+      consumes:
+      - multipart/form-data
+      description: Обновляет поля товара, включая удаление и добавление медиафайлов
+      parameters:
+      - description: ID продукта
+        in: formData
+        name: id
+        required: true
+        type: string
+      - description: Название
+        in: formData
+        name: name
+        required: true
+        type: string
+      - description: Описание
+        in: formData
+        name: description
+        required: true
+        type: string
+      - description: Цена
+        in: formData
+        name: price
+        required: true
+        type: string
+      - description: ID бренда
+        in: formData
+        name: brand_id
+        required: true
+        type: string
+      - description: ID категории
+        in: formData
+        name: category_id
+        required: true
+        type: string
+      - description: ID медиафайлов через запятую для удаления
+        in: formData
+        name: delete_media_ids
+        type: string
+      - description: Файлы медиа (можно передавать несколько)
+        in: formData
+        name: media
+        type: file
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Accepted
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.StatusResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Обновить товар
+      tags:
+      - product
   /product/search:
     get:
       consumes:
@@ -967,7 +1028,7 @@ paths:
           description: OK
           schema:
             items:
-              $ref: '#/definitions/acousticsapp_internal_database.Request'
+              $ref: '#/definitions/acousticsapp_internal_dto.RequestSimpleDTO'
             type: array
         "500":
           description: Internal Server Error

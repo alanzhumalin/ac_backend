@@ -36,7 +36,7 @@ type DeleteUserDTO struct {
 func ToUsersResponseDTO(u database.User) UsersResponseDTO {
 	var requests []RequestSimpleDTO
 	for _, r := range u.Requests {
-		requests = append(requests, toRequestResponseDTO(r))
+		requests = append(requests, ToRequestResponseDTO(r))
 	}
 
 	return UsersResponseDTO{

@@ -17,6 +17,7 @@ type ProductService interface {
 		sortBy, order string,
 		limit, offset int,
 	) ([]database.Product, int64, error)
+	Update(d *dto.UpdateProductDTO) error
 }
 
 type productService struct {
@@ -71,4 +72,17 @@ func (s productService) GetFilteredSortedProducts(
 	limit, offset int,
 ) ([]database.Product, int64, error) {
 	return s.repo.GetFilteredSortedProducts(brandID, categoryID, name, minPrice, maxPrice, sortBy, order, limit, offset)
+}
+
+func (s *productService) Update(d *dto.UpdateProductDTO) error {
+	product := &database.Product{
+		ID:          d.ID,
+		Name:        d.Name,
+		Description: d.Description,
+		Price:       d.Price,
+		BrandID:     d.BrandID,
+		CategoryID:  d.CategoryID,
+		UpdatedAt:   time.Now(),
+	}
+	return s.repo.Update(product, d.DeleteMediaIDs, d.Media)
 }

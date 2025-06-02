@@ -18,7 +18,29 @@ type DeleteProductDTO struct {
 	ID uint `json:"id"`
 }
 
-type ChangeProductDTO struct {
+type ChangeProductDetailDTO struct {
+	ID          uint    `json:"id"`
+	Name        string  `json:"name"`
+	Description string  `json:"description"`
+	Price       float64 `json:"price"`
+	BrandID     uint    `json:"brand_id"`
+	CategoryID  uint    `json:"category_id"`
+}
+
+type NewProductMediaRequest struct {
+	MediaURL  string `json:"media_url"`
+	MediaType string `json:"media_type"`
+}
+
+type UpdateProductDTO struct {
+	ID             uint           `json:"id"`
+	Name           string         `json:"name"`
+	Description    string         `json:"description"`
+	Price          float64        `json:"price"`
+	BrandID        uint           `json:"brand_id"`
+	CategoryID     uint           `json:"category_id"`
+	DeleteMediaIDs []uint         `json:"delete_media_ids"`
+	Media          []ProductMedia `json:"media"`
 }
 
 type ProductMedia struct {

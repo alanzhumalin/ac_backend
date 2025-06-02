@@ -6,6 +6,7 @@ import (
 	"acousticsapp/internal/service"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -242,6 +243,128 @@ func (h *ProductHandler) SearchProducts(c echo.Context) error {
 		Products:   products,
 	})
 
+}
+
+// UpdateProduct godoc
+// @Summary      Обновить товар
+// @Description  Обновляет поля товара, включая удаление и добавление медиафайлов
+// @Tags         product
+// @Accept       multipart/form-data
+// @Produce      json
+// @Param        id               formData  string true  "ID продукта"
+// @Param        name             formData  string true  "Название"
+// @Param        description      formData  string true  "Описание"
+// @Param        price            formData  string true  "Цена"
+// @Param        brand_id         formData  string true  "ID бренда"
+// @Param        category_id      formData  string true  "ID категории"
+// @Param        delete_media_ids formData  string false "ID медиафайлов через запятую для удаления"
+// @Param        media            formData  file   false "Файлы медиа (можно передавать несколько)"
+// @Success      202 {object} dto.StatusResponse
+// @Failure      400 {object} dto.ErrorResponse
+// @Failure      500 {object} dto.ErrorResponse
+// @Router       /product [put]
+func (h *ProductHandler) UpdateProduct(c echo.Context) error {
+	err := c.Request().ParseMultipartForm(20 << 20)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "не удалось разобрать multipart/form-data"})
+	}
+
+	idStr := c.FormValue("id")
+	name := c.FormValue("name")
+	description := c.FormValue("description")
+	priceStr := c.FormValue("price")
+	brandIDStr := c.FormValue("brand_id")
+	categoryIDStr := c.FormValue("category_id")
+	deleteMediaIDsStr := c.FormValue("delete_media_ids")
+
+	id, err := strconv.ParseUint(idStr, 10, 32)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "Invalid product ID"})
+	}
+
+	price, err := strconv.ParseFloat(priceStr, 64)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "Invalid price format"})
+	}
+
+	brandID, err := strconv.ParseUint(brandIDStr, 10, 32)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "Invalid brand ID"})
+	}
+
+	categoryID, err := strconv.ParseUint(categoryIDStr, 10, 32)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "Invalid category ID"})
+	}
+
+	var deleteMediaIDs []uint
+	if deleteMediaIDsStr != "" {
+		for _, s := range strings.Split(deleteMediaIDsStr, ",") {
+			if uid, err := strconv.ParseUint(strings.TrimSpace(s), 10, 32); err == nil {
+				deleteMediaIDs = append(deleteMediaIDs, uint(uid))
+			}
+		}
+	}
+
+	form := c.Request().MultipartForm
+
+	files := form.File["media"]
+	if files == nil {
+		files = []*multipart.FileHeader{}
+	}
+
+	var media []dto.ProductMedia
+	for _, fileHeader := range files {
+		src, err := fileHeader.Open()
+		if err != nil {
+			continue
+		}
+
+		uploadPath := "uploads/"
+		os.MkdirAll(uploadPath, os.ModePerm)
+		filename := fmt.Sprintf("%d_%s", time.Now().UnixNano(), fileHeader.Filename)
+		fullPath := filepath.Join(uploadPath, filename)
+
+		dst, err := os.Create(fullPath)
+		if err != nil {
+			src.Close()
+			continue
+		}
+
+		_, err = io.Copy(dst, src)
+		src.Close()
+		dst.Close()
+		if err != nil {
+			continue
+		}
+
+		mediaType := "image"
+		if strings.HasPrefix(fileHeader.Header.Get("Content-Type"), "video") {
+			mediaType = "video"
+		}
+
+		media = append(media, dto.ProductMedia{
+			MediaURL:  "/" + fullPath,
+			MediaType: mediaType,
+		})
+	}
+
+	req := dto.UpdateProductDTO{
+		ID:             uint(id),
+		Name:           name,
+		Description:    description,
+		Price:          price,
+		BrandID:        uint(brandID),
+		CategoryID:     uint(categoryID),
+		DeleteMediaIDs: deleteMediaIDs,
+		Media:          media,
+	}
+
+	if err := h.serviceProduct.Update(&req); err != nil {
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
+	}
+
+	return c.JSON(http.StatusAccepted, dto.StatusResponse{Status: "successful"})
 }
 
 var _ = database.Product{}

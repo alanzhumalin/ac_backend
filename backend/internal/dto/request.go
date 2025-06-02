@@ -38,7 +38,7 @@ type RequestItemDTO struct {
 	Price     float64          `json:"price"`
 }
 
-func toRequestResponseDTO(d database.Request) RequestSimpleDTO {
+func ToRequestResponseDTO(d database.Request) RequestSimpleDTO {
 	return RequestSimpleDTO{
 		ID:        d.ID,
 		Total:     d.Total,

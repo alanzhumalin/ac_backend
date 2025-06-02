@@ -10,7 +10,7 @@ import (
 type RequestRepository interface {
 	CreateNewRequest(*database.Request) error
 	AddItemsToRequest(items []database.RequestItem) error
-	GetAllRequests() ([]database.Request, error)
+	GetAllRequests() ([]dto.RequestSimpleDTO, error)
 	ChangeStatusRequest(*dto.ChangeRequestStatus) error
 	GetMyRequests(id uint) ([]database.Request, error)
 }
@@ -27,18 +27,27 @@ func (r *requestRepository) CreateNewRequest(d *database.Request) error {
 	return r.db.Create(d).Error
 }
 
-func (r *requestRepository) GetAllRequests() ([]database.Request, error) {
+func (r *requestRepository) GetAllRequests() ([]dto.RequestSimpleDTO, error) {
 	var requests []database.Request
 	err := r.db.
 		Preload("User").
-		Preload("Items").
-		Preload("City").
 		Preload("Items.Product").
 		Preload("Items.Product.Brand").
 		Preload("Items.Product.Category").
 		Preload("Items.Product.Media").
+		Preload("City").
 		Find(&requests).Error
-	return requests, err
+
+	if err != nil {
+		return nil, err
+	}
+
+	var result []dto.RequestSimpleDTO
+	for _, req := range requests {
+		result = append(result, dto.ToRequestResponseDTO(req))
+	}
+
+	return result, nil
 }
 
 func (r *requestRepository) ChangeStatusRequest(s *dto.ChangeRequestStatus) error {

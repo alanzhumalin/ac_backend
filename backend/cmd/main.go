@@ -119,6 +119,7 @@ func main() {
 	product.DELETE("", productHandler.Delete)
 	product.GET("", productHandler.GetAllProducts)
 	product.GET("/search", productHandler.SearchProducts)
+	product.PUT("", productHandler.UpdateProduct)
 
 	user := api.Group("/user")
 	user.GET("", userHandler.GetAllUsers)

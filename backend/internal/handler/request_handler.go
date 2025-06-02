@@ -47,7 +47,7 @@ func (h *RequestHandler) CreateNewRequest(c echo.Context) error {
 // @Description Возвращает список всех заявок в системе
 // @Tags request
 // @Produce json
-// @Success 200 {array} database.Request
+// @Success 200 {array} dto.RequestSimpleDTO
 // @Failure 500 {object} dto.ErrorResponse
 // @Router /request [get]
 func (h *RequestHandler) GetAllRequests(c echo.Context) error {
@@ -112,3 +112,4 @@ func (h *RequestHandler) GetMyRequests(c echo.Context) error {
 }
 
 var _ = database.Request{}
+var _ = dto.RequestSimpleDTO{}
