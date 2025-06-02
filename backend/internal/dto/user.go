@@ -1,7 +1,6 @@
 package dto
 
 import (
-	"acousticsapp/internal/database"
 	"time"
 )
 
@@ -11,11 +10,10 @@ type UsersResponseDTO struct {
 	Surname             string             `json:"surname"`
 	Phone               string             `json:"phone"`
 	Status              string             `json:"status"`
-	CityID              uint               `json:"city_id"`
-	City                database.City      `json:"city"`
+	City                CitySimpleDTO      `json:"city"`
 	Role                string             `json:"role"`
-	MostWatchedCategory *string            `json:"most_watched_category"`
-	Requests            []database.Request `json:"requests"`
+	MostWatchedCategory *string            `json:"most_watched_category,omitempty"`
+	Requests            []RequestSimpleDTO `json:"requests"`
 	CreatedAt           time.Time          `json:"created_at"`
 }
 

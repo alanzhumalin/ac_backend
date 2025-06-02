@@ -40,8 +40,6 @@ func (r *userRepository) GetAllUsers() ([]dto.UsersResponseDTO, error) {
 			Surname:             u.Surname,
 			Phone:               u.Phone,
 			Status:              u.Status,
-			CityID:              u.CityID,
-			City:                u.City,
 			Role:                u.Role,
 			MostWatchedCategory: u.MostWatchedCategory,
 			Requests:            u.Requests,

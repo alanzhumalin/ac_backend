@@ -6,3 +6,7 @@ type CreateNewCityDTO struct {
 type DeleteCityDTO struct {
 	ID uint `json:"id"`
 }
+type CitySimpleDTO struct {
+	ID   uint   `json:"id"`
+	Name string `json:"name"`
+}
