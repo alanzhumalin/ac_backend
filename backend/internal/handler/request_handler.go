@@ -95,7 +95,7 @@ func (h *RequestHandler) ChangeRequestStatus(c echo.Context) error {
 // @Accept json
 // @Produce json
 // @Param id path int true "ID пользователя"
-// @Success 200 {array} database.Request
+// @Success 200 {array} dto.RequestSimpleDTO
 // @Failure 400 {object} dto.ErrorResponse
 // @Failure 500 {object} dto.ErrorResponse
 // @Security     BearerAuth

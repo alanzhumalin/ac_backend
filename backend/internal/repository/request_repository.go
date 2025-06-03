@@ -12,7 +12,7 @@ type RequestRepository interface {
 	AddItemsToRequest(items []database.RequestItem) error
 	GetAllRequests() ([]dto.RequestSimpleDTO, error)
 	ChangeStatusRequest(*dto.ChangeRequestStatus) error
-	GetMyRequests(id uint) ([]database.Request, error)
+	GetMyRequests(id uint) ([]dto.RequestSimpleDTO, error)
 }
 
 type requestRepository struct {
@@ -54,13 +54,26 @@ func (r *requestRepository) ChangeStatusRequest(s *dto.ChangeRequestStatus) erro
 	return r.db.Model(&database.Request{}).Where("id = ?", s.ID).Update("status", s.Status).Error
 }
 
-func (r *requestRepository) GetMyRequests(id uint) ([]database.Request, error) {
+func (r *requestRepository) GetMyRequests(id uint) ([]dto.RequestSimpleDTO, error) {
 	var requests []database.Request
-	err := r.db.Preload("Items").Preload("City").
-		Preload("Items.Product").Preload("Items.Product.Brand").
-		Preload("Items.Product.Category").Preload("Items.Product.Media").
+	err := r.db.Preload("User").
+		Preload("Items.Product").
+		Preload("Items.Product.Brand").
+		Preload("Items.Product.Category").
+		Preload("Items.Product.Media").
+		Preload("City").
 		Where("user_id = ?", id).Find(&requests).Error
-	return requests, err
+
+	if err != nil {
+		return nil, err
+	}
+
+	var result []dto.RequestSimpleDTO
+	for _, req := range requests {
+		result = append(result, dto.ToRequestResponseDTO(req))
+	}
+
+	return result, nil
 }
 func (r *requestRepository) AddItemsToRequest(items []database.RequestItem) error {
 	return r.db.Create(&items).Error
