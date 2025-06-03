@@ -25,7 +25,6 @@ type ChangeRoleByIdDTO struct {
 }
 
 type ChangePasswordDTO struct {
-	ID       uint   `json:"id"`
 	Password string `json:"password"`
 }
 

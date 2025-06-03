@@ -12,7 +12,7 @@ type RequestRepository interface {
 	AddItemsToRequest(items []database.RequestItem) error
 	GetAllRequests() ([]dto.RequestSimpleDTO, error)
 	ChangeStatusRequest(*dto.ChangeRequestStatus) error
-	GetMyRequests(id uint) ([]dto.RequestSimpleDTO, error)
+	GetRequestByID(id uint) ([]dto.RequestSimpleDTO, error)
 }
 
 type requestRepository struct {
@@ -54,7 +54,7 @@ func (r *requestRepository) ChangeStatusRequest(s *dto.ChangeRequestStatus) erro
 	return r.db.Model(&database.Request{}).Where("id = ?", s.ID).Update("status", s.Status).Error
 }
 
-func (r *requestRepository) GetMyRequests(id uint) ([]dto.RequestSimpleDTO, error) {
+func (r *requestRepository) GetRequestByID(id uint) ([]dto.RequestSimpleDTO, error) {
 	var requests []database.Request
 	err := r.db.Preload("User").
 		Preload("Items.Product").

@@ -119,7 +119,8 @@ func main() {
 	request.POST("", requestHandler.CreateNewRequest)
 	request.GET("", requestHandler.GetAllRequests, middlewares.AdminRoleMiddleware)
 	request.PUT("/status", requestHandler.ChangeRequestStatus, middlewares.AdminRoleMiddleware)
-	request.GET("/my/:id", requestHandler.GetMyRequests)
+	request.GET("/:id", requestHandler.GetRequestByID)
+	request.GET("/my", requestHandler.GetMyRequest)
 
 	product := api.Group("/product")
 	product.Use(echojwt.WithConfig(echojwt.Config{

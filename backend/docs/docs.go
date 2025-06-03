@@ -1055,14 +1055,14 @@ const docTemplate = `{
                 }
             }
         },
-        "/request/my/{id}": {
+        "/request/my": {
             "get": {
                 "security": [
                     {
                         "BearerAuth": []
                     }
                 ],
-                "description": "Возвращает список заявок, созданных конкретным пользователем по его ID",
+                "description": "Возвращает заявки текущего авторизованного пользователя",
                 "consumes": [
                     "application/json"
                 ],
@@ -1072,16 +1072,7 @@ const docTemplate = `{
                 "tags": [
                     "request"
                 ],
-                "summary": "Получить заявки пользователя",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "ID пользователя",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
+                "summary": "Получить мои заявки",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1141,6 +1132,58 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/acousticsapp_internal_dto.StatusResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/acousticsapp_internal_dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/acousticsapp_internal_dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/request/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Возвращает список заявок, созданных конкретным пользователем по его ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "request"
+                ],
+                "summary": "Получить заявки пользователя по ID",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID пользователя",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/acousticsapp_internal_dto.RequestSimpleDTO"
+                            }
                         }
                     },
                     "400": {
@@ -1258,7 +1301,7 @@ const docTemplate = `{
                 "tags": [
                     "user"
                 ],
-                "summary": "Изменить пароль пользователя",
+                "summary": "Изменить мой пароль",
                 "parameters": [
                     {
                         "description": "ID и новый пароль",
@@ -1508,9 +1551,6 @@ const docTemplate = `{
         "acousticsapp_internal_dto.ChangePasswordDTO": {
             "type": "object",
             "properties": {
-                "id": {
-                    "type": "integer"
-                },
                 "password": {
                     "type": "string"
                 }

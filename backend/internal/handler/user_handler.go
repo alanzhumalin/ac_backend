@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/labstack/echo/v4"
 )
 
@@ -118,7 +119,7 @@ func (h *UserHandler) ChangeRoleById(c echo.Context) error {
 }
 
 // ChangePassword godoc
-// @Summary Изменить пароль пользователя
+// @Summary Изменить мой пароль
 // @Description Обновляет пароль пользователя
 // @Tags user
 // @Accept json
@@ -136,8 +137,24 @@ func (h *UserHandler) ChangePassword(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, "The request is incorrect")
 	}
 
-	err := h.service.ChangePassword(req)
+	user := c.Get("user")
+	token, ok := user.(*jwt.Token)
+	if !ok || token == nil {
+		return echo.NewHTTPError(http.StatusUnauthorized, "JWT token is missing or invalid")
+	}
 
+	claims, ok := token.Claims.(jwt.MapClaims)
+	if !ok {
+		return echo.NewHTTPError(http.StatusUnauthorized, "Failed to parse JWT claims")
+	}
+
+	userIDFloat, ok := claims["user_id"].(float64)
+	if !ok {
+		return echo.NewHTTPError(http.StatusForbidden, "user_id claim not found or invalid")
+	}
+	userID := uint(userIDFloat)
+
+	err := h.service.ChangePassword(userID, req.Password)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, err.Error())
 	}

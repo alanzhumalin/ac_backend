@@ -11,7 +11,7 @@ type RequestService interface {
 	CreateNewRequest(*dto.CreateRequest) error
 	GetAllRequests() ([]dto.RequestSimpleDTO, error)
 	ChangeStatusRequest(*dto.ChangeRequestStatus) error
-	GetMyRequests(id uint) ([]dto.RequestSimpleDTO, error)
+	GetRequestByID(id uint) ([]dto.RequestSimpleDTO, error)
 }
 
 type requestService struct {
@@ -60,6 +60,6 @@ func (s requestService) ChangeStatusRequest(r *dto.ChangeRequestStatus) error {
 	return s.repo.ChangeStatusRequest(r)
 }
 
-func (s requestService) GetMyRequests(id uint) ([]dto.RequestSimpleDTO, error) {
-	return s.repo.GetMyRequests(id)
+func (s requestService) GetRequestByID(id uint) ([]dto.RequestSimpleDTO, error) {
+	return s.repo.GetRequestByID(id)
 }

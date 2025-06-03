@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/labstack/echo/v4"
 )
 
@@ -88,8 +89,8 @@ func (h *RequestHandler) ChangeRequestStatus(c echo.Context) error {
 	return c.JSON(http.StatusOK, dto.StatusResponse{Status: "successful"})
 }
 
-// GetMyRequest godoc
-// @Summary Получить заявки пользователя
+// GetRequestByID godoc
+// @Summary Получить заявки пользователя по ID
 // @Description Возвращает список заявок, созданных конкретным пользователем по его ID
 // @Tags request
 // @Accept json
@@ -99,15 +100,52 @@ func (h *RequestHandler) ChangeRequestStatus(c echo.Context) error {
 // @Failure 400 {object} dto.ErrorResponse
 // @Failure 500 {object} dto.ErrorResponse
 // @Security     BearerAuth
-// @Router /request/my/{id} [get]
-func (h *RequestHandler) GetMyRequests(c echo.Context) error {
+// @Router /request/{id} [get]
+func (h *RequestHandler) GetRequestByID(c echo.Context) error {
 	idParam := c.Param("id")
 	id, err := strconv.Atoi(idParam)
 	if err != nil || id <= 0 {
 		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "невалидный ID пользователя"})
 	}
 
-	requests, err := h.requestService.GetMyRequests(uint(id))
+	requests, err := h.requestService.GetRequestByID(uint(id))
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
+	}
+
+	return c.JSON(http.StatusOK, requests)
+}
+
+// GetMyRequest godoc
+// @Summary Получить мои заявки
+// @Description Возвращает заявки текущего авторизованного пользователя
+// @Tags request
+// @Accept json
+// @Produce json
+// @Success 200 {array} dto.RequestSimpleDTO
+// @Failure 400 {object} dto.ErrorResponse
+// @Failure 500 {object} dto.ErrorResponse
+// @Security BearerAuth
+// @Router /request/my [get]
+func (h *RequestHandler) GetMyRequest(c echo.Context) error {
+	user := c.Get("user")
+	token, ok := user.(*jwt.Token)
+	if !ok || token == nil {
+		return echo.NewHTTPError(http.StatusUnauthorized, "JWT token is missing or invalid")
+	}
+
+	claims, ok := token.Claims.(jwt.MapClaims)
+	if !ok {
+		return echo.NewHTTPError(http.StatusUnauthorized, "Failed to parse JWT claims")
+	}
+
+	userIDFloat, ok := claims["user_id"].(float64)
+	if !ok {
+		return echo.NewHTTPError(http.StatusForbidden, "user_id claim not found or invalid")
+	}
+	userID := uint(userIDFloat)
+
+	requests, err := h.requestService.GetRequestByID(userID)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
 	}

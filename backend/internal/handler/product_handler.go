@@ -159,14 +159,19 @@ func (h *ProductHandler) Delete(c echo.Context) error {
 // @Security     BearerAuth
 // @Router /product [get]
 func (h *ProductHandler) GetAllProducts(c echo.Context) error {
-	page, _ := strconv.Atoi(c.QueryParam("page"))
-	limit, _ := strconv.Atoi(c.QueryParam("limit"))
-	if page < 1 {
+	pageStr := c.QueryParam("page")
+	limitStr := c.QueryParam("limit")
+
+	page, err := strconv.Atoi(pageStr)
+	if err != nil || page < 1 {
 		page = 1
 	}
-	if limit <= 0 {
+
+	limit, err := strconv.Atoi(limitStr)
+	if err != nil || limit <= 0 {
 		limit = 10
 	}
+
 	offset := (page - 1) * limit
 
 	products, total, err := h.serviceProduct.GetAllProducts(limit, offset)
@@ -203,28 +208,62 @@ func (h *ProductHandler) GetAllProducts(c echo.Context) error {
 // @Security     BearerAuth
 // @Router /product/search [get]
 func (h *ProductHandler) SearchProducts(c echo.Context) error {
-	brandID, _ := strconv.ParseUint(c.QueryParam("brand_id"), 10, 32)
-	categoryID, _ := strconv.ParseUint(c.QueryParam("category_id"), 10, 32)
+	var (
+		brandID, categoryID uint64
+		minPrice, maxPrice  float64
+		page, limit         int
+		err                 error
+	)
+
+	if val := c.QueryParam("brand_id"); val != "" {
+		brandID, err = strconv.ParseUint(val, 10, 32)
+		if err != nil {
+			return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "invalid brand_id"})
+		}
+	}
+
+	if val := c.QueryParam("category_id"); val != "" {
+		categoryID, err = strconv.ParseUint(val, 10, 32)
+		if err != nil {
+			return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "invalid category_id"})
+		}
+	}
 	name := c.QueryParam("name")
 
-	minPrice, _ := strconv.ParseFloat(c.QueryParam("min_price"), 64)
-	maxPrice, _ := strconv.ParseFloat(c.QueryParam("max_price"), 64)
+	if val := c.QueryParam("min_price"); val != "" {
+		minPrice, err = strconv.ParseFloat(val, 64)
+		if err != nil {
+			return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "invalid min_price"})
+		}
+	}
+	if val := c.QueryParam("max_price"); val != "" {
+		maxPrice, err = strconv.ParseFloat(val, 64)
+		if err != nil {
+			return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "invalid max_price"})
+		}
+	}
 
+	allowedSortFields := map[string]bool{
+		"price":      true,
+		"name":       true,
+		"created_at": true,
+	}
 	sortBy := c.QueryParam("sort_by")
-	if sortBy == "" {
+	if !allowedSortFields[sortBy] {
 		sortBy = "created_at"
 	}
+
 	order := strings.ToUpper(c.QueryParam("order"))
 	if order != "ASC" && order != "DESC" {
 		order = "DESC"
 	}
 
-	page, _ := strconv.Atoi(c.QueryParam("page"))
-	limit, _ := strconv.Atoi(c.QueryParam("limit"))
-	if page < 1 {
+	page, err = strconv.Atoi(c.QueryParam("page"))
+	if err != nil || page < 1 {
 		page = 1
 	}
-	if limit <= 0 {
+	limit, err = strconv.Atoi(c.QueryParam("limit"))
+	if err != nil || limit <= 0 {
 		limit = 10
 	}
 	offset := (page - 1) * limit
@@ -235,7 +274,6 @@ func (h *ProductHandler) SearchProducts(c echo.Context) error {
 		sortBy, order,
 		limit, offset,
 	)
-
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
 	}
@@ -246,7 +284,6 @@ func (h *ProductHandler) SearchProducts(c echo.Context) error {
 		Limit:      limit,
 		Products:   products,
 	})
-
 }
 
 // UpdateProduct godoc

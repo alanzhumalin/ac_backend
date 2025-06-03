@@ -10,7 +10,7 @@ type UserService interface {
 	DeleteUserById(dto.DeleteUserDTO) error
 	GetUserById(ID uint) (dto.UsersResponseDTO, error)
 	ChangeRoleById(dto.ChangeRoleByIdDTO) error
-	ChangePassword(dto.ChangePasswordDTO) error
+	ChangePassword(ID uint, password string) error
 }
 
 type userService struct {
@@ -39,6 +39,6 @@ func (s userService) ChangeRoleById(d dto.ChangeRoleByIdDTO) error {
 	return s.repo.ChangeRoleById(d.ID, d.Role)
 }
 
-func (s userService) ChangePassword(d dto.ChangePasswordDTO) error {
-	return s.repo.ChangePassword(d.ID, d.Password)
+func (s userService) ChangePassword(ID uint, password string) error {
+	return s.repo.ChangePassword(ID, password)
 }
