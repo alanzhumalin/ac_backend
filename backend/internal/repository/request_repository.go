@@ -42,7 +42,7 @@ func (r *requestRepository) GetAllRequests() ([]dto.RequestSimpleDTO, error) {
 		return nil, err
 	}
 
-	var result []dto.RequestSimpleDTO
+	result := make([]dto.RequestSimpleDTO, 0)
 	for _, req := range requests {
 		result = append(result, dto.ToRequestResponseDTO(req))
 	}
