@@ -38,22 +38,15 @@ func (s productService) Create(c *dto.CreateProductDTO) error {
 		CreatedAt:   time.Now(),
 	}
 
-	if err := s.repo.Create(product); err != nil {
-		return err
-	}
-
+	var mediaRecords []database.ProductMedia
 	for _, m := range c.Media {
-		media := &database.ProductMedia{
-			ProductID: product.ID,
+		mediaRecords = append(mediaRecords, database.ProductMedia{
 			MediaURL:  m.MediaURL,
 			MediaType: m.MediaType,
-		}
-		if err := s.repo.AddMedia(media); err != nil {
-			return err
-		}
+		})
 	}
 
-	return nil
+	return s.repo.CreateWithMediaTx(product, mediaRecords)
 }
 
 func (s productService) Delete(c *dto.DeleteProductDTO) error {
@@ -84,5 +77,15 @@ func (s *productService) Update(d *dto.UpdateProductDTO) error {
 		CategoryID:  d.CategoryID,
 		UpdatedAt:   time.Now(),
 	}
-	return s.repo.Update(product, d.DeleteMediaIDs, d.Media)
+
+	var mediaRecords []database.ProductMedia
+	for _, m := range d.Media {
+		mediaRecords = append(mediaRecords, database.ProductMedia{
+			ProductID: d.ID,
+			MediaURL:  m.MediaURL,
+			MediaType: m.MediaType,
+		})
+	}
+
+	return s.repo.Update(product, d.DeleteMediaIDs, mediaRecords)
 }

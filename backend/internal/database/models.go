@@ -79,3 +79,20 @@ type RequestItem struct {
 	Count     uint    `json:"count"`
 	Price     float64 `json:"price"`
 }
+
+type Project struct {
+	ID              uint           `gorm:"primaryKey" json:"id"`
+	Title           string         `gorm:"not null" json:"title"`
+	MiniDescription string         `json:"mini_description"`
+	Description     string         `json:"description"`
+	Media           []ProjectMedia `gorm:"foreignKey:ProjectID" json:"media"`
+	CreatedAt       time.Time      `json:"created_at"`
+	UpdatedAt       time.Time      `json:"updated_at"`
+}
+
+type ProjectMedia struct {
+	ID        uint   `gorm:"primaryKey" json:"id"`
+	ProjectID uint   `json:"project_id"`
+	MediaURL  string `json:"media_url"`
+	MediaType string `gorm:"type:varchar(10)" json:"media_type"`
+}

@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS project_media;
+DROP TABLE IF EXISTS projects;

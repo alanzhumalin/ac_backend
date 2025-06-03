@@ -69,6 +69,10 @@ func main() {
 	userService := service.NewUserService(userRepository)
 	userHandler := handler.NewUserHandler(userService)
 
+	projectRepository := repository.NewProjectRepository(db)
+	projectService := service.NewProjectService(projectRepository)
+	projectHandler := handler.NewProjectHandler(projectService)
+
 	e := echo.New()
 	e.Use(middleware.Logger())
 
@@ -142,6 +146,14 @@ func main() {
 	user.PUT("/password", userHandler.ChangePassword)
 	user.PUT("/role", userHandler.ChangeRoleById, middlewares.AdminRoleMiddleware)
 
+	project := api.Group("/project")
+	project.Use(echojwt.WithConfig(echojwt.Config{
+		SigningKey: []byte(cfg.JWTSecret), ContextKey: "user",
+	}))
+	project.GET("", projectHandler.GetAllProjects)
+	project.POST("", projectHandler.CreateNewProject, middlewares.AdminRoleMiddleware)
+	project.DELETE("", projectHandler.DeleteProjectByID, middlewares.AdminRoleMiddleware)
+	project.PUT("", projectHandler.UpdateProject, middlewares.AdminRoleMiddleware)
 	e.Logger.Fatal(e.Start(":" + port))
 
 }

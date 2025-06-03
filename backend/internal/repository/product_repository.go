@@ -2,16 +2,14 @@ package repository
 
 import (
 	"acousticsapp/internal/database"
-	"acousticsapp/internal/dto"
 	"strings"
 
 	"gorm.io/gorm"
 )
 
 type ProductRepository interface {
-	Create(*database.Product) error
+	CreateWithMediaTx(product *database.Product, media []database.ProductMedia) error
 	Delete(id uint) error
-	AddMedia(*database.ProductMedia) error
 	GetAllProducts(limit, offset int) ([]database.Product, int64, error)
 	GetFilteredSortedProducts(
 		brandID, categoryID uint, name string,
@@ -19,8 +17,9 @@ type ProductRepository interface {
 		sortBy, order string,
 		limit, offset int,
 	) ([]database.Product, int64, error)
-	ChangeProductDetails(d dto.ChangeProductDetailDTO) error
-	Update(p *database.Product, deleteMediaIDs []uint, newMedia []dto.ProductMedia) error
+	Update(p *database.Product,
+		deleteMediaIDs []uint,
+		newMedia []database.ProductMedia) error
 }
 
 type productRepository struct {
@@ -31,19 +30,25 @@ func NewProductRepository(db *gorm.DB) ProductRepository {
 	return &productRepository{db: db}
 }
 
-func (r *productRepository) ChangeProductDetails(d dto.ChangeProductDetailDTO) error {
-	return r.db.Model(&database.Product{}).Where("id = ?", d.ID).Updates(database.Product{
-		Name:        d.Name,
-		Description: d.Description,
-		Price:       d.Price,
-		BrandID:     d.BrandID,
-		CategoryID:  d.CategoryID,
-	}).Error
-}
+func (r *productRepository) CreateWithMediaTx(product *database.Product, media []database.ProductMedia) error {
+	tx := r.db.Begin()
 
-func (r *productRepository) Create(p *database.Product) error {
-	err := r.db.Create(p).Error
-	return err
+	if err := tx.Create(product).Error; err != nil {
+		tx.Rollback()
+		return err
+	}
+
+	if len(media) > 0 {
+		for i := range media {
+			media[i].ProductID = product.ID
+		}
+		if err := tx.Create(&media).Error; err != nil {
+			tx.Rollback()
+			return err
+		}
+	}
+
+	return tx.Commit().Error
 }
 
 func (r *productRepository) Delete(id uint) error {
@@ -112,7 +117,11 @@ func (r *productRepository) GetFilteredSortedProducts(
 
 	return products, total, err
 }
-func (r *productRepository) Update(p *database.Product, deleteMediaIDs []uint, newMedia []dto.ProductMedia) error {
+func (r *productRepository) Update(
+	p *database.Product,
+	deleteMediaIDs []uint,
+	newMedia []database.ProductMedia,
+) error {
 	tx := r.db.Begin()
 
 	if err := tx.Model(&database.Product{}).Where("id = ?", p.ID).Updates(p).Error; err != nil {
@@ -128,15 +137,7 @@ func (r *productRepository) Update(p *database.Product, deleteMediaIDs []uint, n
 	}
 
 	if len(newMedia) > 0 {
-		var records []database.ProductMedia
-		for _, m := range newMedia {
-			records = append(records, database.ProductMedia{
-				ProductID: p.ID,
-				MediaURL:  m.MediaURL,
-				MediaType: m.MediaType,
-			})
-		}
-		if err := tx.Create(&records).Error; err != nil {
+		if err := tx.Create(&newMedia).Error; err != nil {
 			tx.Rollback()
 			return err
 		}

@@ -69,6 +69,36 @@ definitions:
       product_id:
         type: integer
     type: object
+  acousticsapp_internal_database.Project:
+    properties:
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: integer
+      media:
+        items:
+          $ref: '#/definitions/acousticsapp_internal_database.ProjectMedia'
+        type: array
+      mini_description:
+        type: string
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  acousticsapp_internal_database.ProjectMedia:
+    properties:
+      id:
+        type: integer
+      media_type:
+        type: string
+      media_url:
+        type: string
+      project_id:
+        type: integer
+    type: object
   acousticsapp_internal_dto.AccessTokenResponse:
     properties:
       access_token:
@@ -168,6 +198,11 @@ definitions:
         type: integer
     type: object
   acousticsapp_internal_dto.DeleteProductDTO:
+    properties:
+      id:
+        type: integer
+    type: object
+  acousticsapp_internal_dto.DeleteProjectByIDDTO:
     properties:
       id:
         type: integer
@@ -949,6 +984,156 @@ paths:
       summary: Поиск продуктов
       tags:
       - product
+  /project:
+    delete:
+      consumes:
+      - application/json
+      description: Удаляет проект с указанным ID
+      parameters:
+      - description: ID проекта
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/acousticsapp_internal_dto.DeleteProjectByIDDTO'
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Accepted
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.StatusResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Удалить проект по ID
+      tags:
+      - project
+    get:
+      consumes:
+      - application/json
+      description: Возвращает массив всех проектов с медиафайлами
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/acousticsapp_internal_database.Project'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Получить список всех проектов
+      tags:
+      - project
+    post:
+      consumes:
+      - multipart/form-data
+      description: Создает новый проект с медиафайлами
+      parameters:
+      - description: Название проекта
+        in: formData
+        name: title
+        required: true
+        type: string
+      - description: Краткое описание
+        in: formData
+        name: mini_description
+        type: string
+      - description: Полное описание
+        in: formData
+        name: description
+        required: true
+        type: string
+      - description: Файлы (используй media[] для нескольких файлов)
+        in: formData
+        name: media
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.StatusResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать новый проект
+      tags:
+      - project
+    put:
+      consumes:
+      - multipart/form-data
+      description: Обновляет проект, включая удаление старых и добавление новых медиафайлов
+      parameters:
+      - description: ID проекта
+        in: formData
+        name: id
+        required: true
+        type: string
+      - description: Название
+        in: formData
+        name: title
+        required: true
+        type: string
+      - description: Краткое описание
+        in: formData
+        name: mini_description
+        type: string
+      - description: Полное описание
+        in: formData
+        name: description
+        required: true
+        type: string
+      - description: ID медиа через запятую для удаления
+        in: formData
+        name: delete_media_ids
+        type: string
+      - description: Новые медиафайлы (media[])
+        in: formData
+        name: media
+        type: file
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Accepted
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.StatusResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Обновить проект
+      tags:
+      - project
   /request:
     get:
       description: Возвращает список всех заявок в системе
