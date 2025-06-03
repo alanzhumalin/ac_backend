@@ -969,6 +969,96 @@
                 }
             }
         },
+        "/product/view/{id}": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "product"
+                ],
+                "summary": "Инкрементировать просмотры товара",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID продукта",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "инкремент выполнен"
+                    },
+                    "400": {
+                        "description": "неверный ID",
+                        "schema": {
+                            "$ref": "#/definitions/acousticsapp_internal_dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "ошибка инкремента",
+                        "schema": {
+                            "$ref": "#/definitions/acousticsapp_internal_dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/product/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "product"
+                ],
+                "summary": "Получить товар по ID",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID продукта",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/acousticsapp_internal_database.Product"
+                        }
+                    },
+                    "400": {
+                        "description": "неправильный ID",
+                        "schema": {
+                            "$ref": "#/definitions/acousticsapp_internal_dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "продукт не найден",
+                        "schema": {
+                            "$ref": "#/definitions/acousticsapp_internal_dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "ошибка сервера",
+                        "schema": {
+                            "$ref": "#/definitions/acousticsapp_internal_dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/project": {
             "get": {
                 "security": [

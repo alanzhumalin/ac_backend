@@ -5,9 +5,11 @@ import (
 	"acousticsapp/internal/config"
 	"acousticsapp/internal/database"
 	"acousticsapp/internal/handler"
+	"acousticsapp/internal/redis"
 	"acousticsapp/internal/repository"
 	"acousticsapp/internal/service"
 	"acousticsapp/middlewares"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -15,6 +17,7 @@ import (
 	echojwt "github.com/labstack/echo-jwt/v4"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
+	"github.com/robfig/cron/v3"
 	echoSwagger "github.com/swaggo/echo-swagger"
 )
 
@@ -40,7 +43,33 @@ func main() {
 		log.Fatalf("Ошибка инициализации базу данных")
 	}
 
+	redisAddr := os.Getenv("REDIS_HOST") + ":" + os.Getenv("REDIS_PORT")
+	redisPassword := os.Getenv("REDIS_PASSWORD")
+	redisDB := 0
+
+	err = redis.InitRedis(redisAddr, redisPassword, redisDB)
+	if err != nil {
+		log.Fatalf("Ошибка инициализации Redis: %v", err)
+	}
+
+	c := cron.New()
+	_, err = c.AddFunc("@every 1m", func() {
+		err := redis.SyncViewCountsToPostgres(db)
+		if err != nil {
+			fmt.Println("Ошибка синхронизации view_count:", err)
+		}
+	})
+	if err != nil {
+		log.Fatalf("Ошибка добавления cron-задачи: %v", err)
+	}
+	c.Start()
+
+	defer c.Stop()
+
 	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
 	authRepository := repository.NewAuthRepository(db)
 	authService := service.NewAuthService(authRepository)
 	authHandler := handler.NewAuthHandler(authService)
@@ -135,6 +164,8 @@ func main() {
 	product.GET("", productHandler.GetAllProducts)
 	product.GET("/search", productHandler.SearchProducts)
 	product.PUT("", productHandler.UpdateProduct, middlewares.AdminRoleMiddleware)
+	product.POST("/view/:id", productHandler.IncrementViewCount)
+	product.GET("/:id", productHandler.GetProductByID)
 
 	user := api.Group("/user")
 	user.Use(echojwt.WithConfig(echojwt.Config{

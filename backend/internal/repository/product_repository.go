@@ -2,7 +2,11 @@ package repository
 
 import (
 	"acousticsapp/internal/database"
+	"context"
+	"fmt"
 	"strings"
+
+	rds "acousticsapp/internal/redis"
 
 	"gorm.io/gorm"
 )
@@ -20,6 +24,8 @@ type ProductRepository interface {
 	Update(p *database.Product,
 		deleteMediaIDs []uint,
 		newMedia []database.ProductMedia) error
+	IncrementViewCount(productID string) error
+	GetProductByID(id uint) (database.Product, error)
 }
 
 type productRepository struct {
@@ -29,7 +35,11 @@ type productRepository struct {
 func NewProductRepository(db *gorm.DB) ProductRepository {
 	return &productRepository{db: db}
 }
-
+func (r *productRepository) IncrementViewCount(productID string) error {
+	ctx := context.Background()
+	key := fmt.Sprintf("product:%s:view_count", productID)
+	return rds.Client.Incr(ctx, key).Err()
+}
 func (r *productRepository) CreateWithMediaTx(product *database.Product, media []database.ProductMedia) error {
 	tx := r.db.Begin()
 
@@ -74,6 +84,15 @@ func (r *productRepository) GetAllProducts(limit, offset int) ([]database.Produc
 	return products, total, err
 }
 
+func (r *productRepository) GetProductByID(id uint) (database.Product, error) {
+	var product database.Product
+	err := r.db.
+		Preload("Media").
+		Preload("Brand").
+		Preload("Category").
+		First(&product, id).Error
+	return product, err
+}
 func (r *productRepository) GetFilteredSortedProducts(
 	brandID, categoryID uint, name string,
 	minPrice, maxPrice float64,

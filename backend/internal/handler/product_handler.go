@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/labstack/echo/v4"
+	"gorm.io/gorm"
 )
 
 type ProductHandler struct {
@@ -143,7 +144,7 @@ func (h *ProductHandler) Delete(c echo.Context) error {
 		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
 	}
 
-	return c.JSON(http.StatusCreated, dto.StatusResponse{Status: "successful"})
+	return c.JSON(http.StatusOK, dto.StatusResponse{Status: "successful"})
 }
 
 // GetAllProduct godoc
@@ -286,6 +287,39 @@ func (h *ProductHandler) SearchProducts(c echo.Context) error {
 	})
 }
 
+// GetProductByID получает продукт по ID
+// @Summary Получить товар по ID
+// @Tags product
+// @Security BearerAuth
+// @Produce json
+// @Param id path int true "ID продукта"
+// @Success 200 {object} database.Product
+// @Failure 400 {object} dto.ErrorResponse "неправильный ID"
+// @Failure 404 {object} dto.ErrorResponse "продукт не найден"
+// @Failure 500 {object} dto.ErrorResponse "ошибка сервера"
+// @Router /product/{id} [get]
+func (h *ProductHandler) GetProductByID(c echo.Context) error {
+	idParam := c.Param("id")
+	id, err := strconv.Atoi(idParam)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "неправильный ID"})
+	}
+
+	go func(productID string) {
+		_ = h.serviceProduct.IncrementViewCount(productID)
+	}(idParam)
+
+	product, err := h.serviceProduct.GetProductByID(uint(id))
+	if err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return c.JSON(http.StatusNotFound, dto.ErrorResponse{Error: "продукт не найден"})
+		}
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
+	}
+
+	return c.JSON(http.StatusOK, product)
+}
+
 // UpdateProduct godoc
 // @Summary      Обновить товар
 // @Description  Обновляет поля товара, включая удаление и добавление медиафайлов
@@ -407,6 +441,27 @@ func (h *ProductHandler) UpdateProduct(c echo.Context) error {
 	}
 
 	return c.JSON(http.StatusAccepted, dto.StatusResponse{Status: "successful"})
+}
+
+// IncrementViewCount увеличивает счётчик просмотров товара
+// @Summary Инкрементировать просмотры товара
+// @Tags product
+// @Security BearerAuth
+// @Param id path int true "ID продукта"
+// @Success 204 "инкремент выполнен"
+// @Failure 400 {object} dto.ErrorResponse "неверный ID"
+// @Failure 500 {object} dto.ErrorResponse "ошибка инкремента"
+// @Router /product/view/{id} [post]
+func (h *ProductHandler) IncrementViewCount(c echo.Context) error {
+	id := c.Param("id")
+	if id == "" {
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "неверный ID"})
+	}
+	err := h.serviceProduct.IncrementViewCount(id)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: "ошибка инкремента"})
+	}
+	return c.NoContent(http.StatusNoContent)
 }
 
 var _ = database.Product{}

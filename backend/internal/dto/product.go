@@ -78,6 +78,10 @@ type SimpleProductDTO struct {
 	UpdatedAt   time.Time               `json:"updated_at"`
 }
 
+type GetProductByIDDTO struct {
+	ID uint `json:"id"`
+}
+
 func toSimpleProductDTO(d database.Product) SimpleProductDTO {
 	return SimpleProductDTO{
 		ID:          d.ID,

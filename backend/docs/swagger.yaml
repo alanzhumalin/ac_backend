@@ -919,6 +919,38 @@ paths:
       summary: Обновить товар
       tags:
       - product
+  /product/{id}:
+    get:
+      parameters:
+      - description: ID продукта
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_database.Product'
+        "400":
+          description: неправильный ID
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "404":
+          description: продукт не найден
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: ошибка сервера
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Получить товар по ID
+      tags:
+      - product
   /product/search:
     get:
       consumes:
@@ -982,6 +1014,30 @@ paths:
       security:
       - BearerAuth: []
       summary: Поиск продуктов
+      tags:
+      - product
+  /product/view/{id}:
+    post:
+      parameters:
+      - description: ID продукта
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: инкремент выполнен
+        "400":
+          description: неверный ID
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: ошибка инкремента
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Инкрементировать просмотры товара
       tags:
       - product
   /project:

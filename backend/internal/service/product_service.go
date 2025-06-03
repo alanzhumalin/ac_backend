@@ -18,6 +18,8 @@ type ProductService interface {
 		limit, offset int,
 	) ([]database.Product, int64, error)
 	Update(d *dto.UpdateProductDTO) error
+	IncrementViewCount(productID string) error
+	GetProductByID(ID uint) (database.Product, error)
 }
 
 type productService struct {
@@ -26,6 +28,14 @@ type productService struct {
 
 func NewProductService(repo repository.ProductRepository) ProductService {
 	return &productService{repo: repo}
+}
+
+func (s *productService) GetProductByID(ID uint) (database.Product, error) {
+	return s.repo.GetProductByID(ID)
+}
+
+func (s *productService) IncrementViewCount(productID string) error {
+	return s.repo.IncrementViewCount(productID)
 }
 
 func (s productService) Create(c *dto.CreateProductDTO) error {
