@@ -1008,10 +1008,11 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Инкрементирует просмотры товара и учитывает просмотр категории пользователем",
                 "tags": [
                     "product"
                 ],
-                "summary": "Инкрементировать просмотры товара",
+                "summary": "Увеличить количество просмотров товара",
                 "parameters": [
                     {
                         "type": "integer",
@@ -1023,16 +1024,28 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "204": {
-                        "description": "инкремент выполнен"
+                        "description": "Инкремент выполнен, тело ответа отсутствует"
                     },
                     "400": {
-                        "description": "неверный ID",
+                        "description": "Неверный ID продукта",
+                        "schema": {
+                            "$ref": "#/definitions/acousticsapp_internal_dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Неверный или отсутствующий JWT токен",
+                        "schema": {
+                            "$ref": "#/definitions/acousticsapp_internal_dto.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Недействительный user_id в токене",
                         "schema": {
                             "$ref": "#/definitions/acousticsapp_internal_dto.ErrorResponse"
                         }
                     },
                     "500": {
-                        "description": "ошибка инкремента",
+                        "description": "Ошибка инкремента или получения товара",
                         "schema": {
                             "$ref": "#/definitions/acousticsapp_internal_dto.ErrorResponse"
                         }
@@ -2329,7 +2342,7 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "most_watched_category": {
-                    "type": "string"
+                    "type": "integer"
                 },
                 "name": {
                     "type": "string"

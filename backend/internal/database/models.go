@@ -17,7 +17,7 @@ type User struct {
 	CityID              uint      `json:"city_id"`
 	City                City      `gorm:"foreignKey:CityID;references:ID" json:"city"`
 	Role                string    `gorm:"type:varchar(10);default:user" json:"role"`
-	MostWatchedCategory *string   `json:"most_watched_category"`
+	MostWatchedCategory *uint     `json:"most_watched_category"`
 	Requests            []Request `gorm:"foreignKey:UserID" json:"requests"`
 	CreatedAt           time.Time `json:"created_at"`
 }

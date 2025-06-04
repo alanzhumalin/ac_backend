@@ -30,7 +30,7 @@ type UserResponseDTO struct {
 	Status              string    `json:"status"`
 	CityID              uint      `json:"city_id"`
 	Role                string    `json:"role"`
-	MostWatchedCategory *string   `json:"most_watched_category"`
+	MostWatchedCategory *uint     `json:"most_watched_category"`
 	CreatedAt           time.Time `json:"created_at"`
 }
 

@@ -3,7 +3,11 @@ package service
 import (
 	"acousticsapp/internal/database"
 	"acousticsapp/internal/dto"
+	"acousticsapp/internal/redis"
 	"acousticsapp/internal/repository"
+	"context"
+	"fmt"
+	"strconv"
 	"time"
 )
 
@@ -20,6 +24,7 @@ type ProductService interface {
 	Update(d *dto.UpdateProductDTO) error
 	IncrementViewCount(productID string) error
 	GetProductByID(ID uint) (database.Product, error)
+	IncrementCategoryView(userID uint, categoryID uint) error
 }
 
 type productService struct {
@@ -37,7 +42,13 @@ func (s *productService) GetProductByID(ID uint) (database.Product, error) {
 func (s *productService) IncrementViewCount(productID string) error {
 	return s.repo.IncrementViewCount(productID)
 }
+func (s *productService) IncrementCategoryView(userID uint, categoryID uint) error {
+	ctx := context.Background()
+	key := fmt.Sprintf("user:%d:category_views", userID)
+	member := strconv.FormatUint(uint64(categoryID), 10)
 
+	return redis.Client.ZIncrBy(ctx, key, 1, member).Err()
+}
 func (s productService) Create(c *dto.CreateProductDTO) error {
 	product := &database.Product{
 		Name:        c.Name,

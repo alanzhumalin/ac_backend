@@ -14,7 +14,7 @@ type UsersResponseDTO struct {
 	CityID              uint               `json:"city_id"`
 	City                CitySimpleDTO      `json:"city"`
 	Role                string             `json:"role"`
-	MostWatchedCategory *string            `json:"most_watched_category"`
+	MostWatchedCategory *uint              `json:"most_watched_category"`
 	Requests            []RequestSimpleDTO `json:"requests"`
 	CreatedAt           time.Time          `json:"created_at"`
 }

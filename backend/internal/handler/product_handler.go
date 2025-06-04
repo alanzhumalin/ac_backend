@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/labstack/echo/v4"
 	"gorm.io/gorm"
 )
@@ -55,9 +56,20 @@ func (h *ProductHandler) Create(c echo.Context) error {
 	brandIDStr := c.FormValue("brand_id")
 	categoryIDStr := c.FormValue("category_id")
 
-	price, _ := strconv.ParseFloat(priceStr, 64)
-	brandID, _ := strconv.ParseUint(brandIDStr, 10, 32)
-	categoryID, _ := strconv.ParseUint(categoryIDStr, 10, 32)
+	price, err := strconv.ParseFloat(priceStr, 64)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "invalid price"})
+	}
+
+	brandID, err := strconv.ParseUint(brandIDStr, 10, 32)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "invalid brand ID"})
+	}
+
+	categoryID, err := strconv.ParseUint(categoryIDStr, 10, 32)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "invalid category ID"})
+	}
 
 	form := c.Request().MultipartForm
 	files := form.File["media"]
@@ -443,24 +455,56 @@ func (h *ProductHandler) UpdateProduct(c echo.Context) error {
 	return c.JSON(http.StatusAccepted, dto.StatusResponse{Status: "successful"})
 }
 
-// IncrementViewCount увеличивает счётчик просмотров товара
-// @Summary Инкрементировать просмотры товара
+// IncrementViewCount godoc
+// @Summary Увеличить количество просмотров товара
+// @Description Инкрементирует просмотры товара и учитывает просмотр категории пользователем
 // @Tags product
 // @Security BearerAuth
 // @Param id path int true "ID продукта"
-// @Success 204 "инкремент выполнен"
-// @Failure 400 {object} dto.ErrorResponse "неверный ID"
-// @Failure 500 {object} dto.ErrorResponse "ошибка инкремента"
+// @Success 204 "Инкремент выполнен, тело ответа отсутствует"
+// @Failure 400 {object} dto.ErrorResponse "Неверный ID продукта"
+// @Failure 401 {object} dto.ErrorResponse "Неверный или отсутствующий JWT токен"
+// @Failure 403 {object} dto.ErrorResponse "Недействительный user_id в токене"
+// @Failure 500 {object} dto.ErrorResponse "Ошибка инкремента или получения товара"
 // @Router /product/view/{id} [post]
 func (h *ProductHandler) IncrementViewCount(c echo.Context) error {
-	id := c.Param("id")
-	if id == "" {
-		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "неверный ID"})
+	user := c.Get("user")
+	token, ok := user.(*jwt.Token)
+	if !ok || token == nil {
+		return echo.NewHTTPError(http.StatusUnauthorized, "JWT token is missing or invalid")
 	}
-	err := h.serviceProduct.IncrementViewCount(id)
+	claims, ok := token.Claims.(jwt.MapClaims)
+	if !ok {
+		return echo.NewHTTPError(http.StatusUnauthorized, "Failed to parse JWT claims")
+	}
+	userIDFloat, ok := claims["user_id"].(float64)
+	if !ok {
+		return echo.NewHTTPError(http.StatusForbidden, "user_id claim not found or invalid")
+	}
+	userID := uint(userIDFloat)
+
+	productIDParam := c.Param("id")
+	productID, err := strconv.ParseUint(productIDParam, 10, 64)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: "ошибка инкремента"})
+		return echo.NewHTTPError(http.StatusBadRequest, "Invalid product ID")
 	}
+
+	err = h.serviceProduct.IncrementViewCount(productIDParam)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
+	}
+
+	product, err := h.serviceProduct.GetProductByID(uint(productID))
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
+	}
+	categoryID := product.Category.ID
+
+	err = h.serviceProduct.IncrementCategoryView(userID, categoryID)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
+	}
+
 	return c.NoContent(http.StatusNoContent)
 }
 

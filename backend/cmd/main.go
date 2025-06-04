@@ -9,16 +9,21 @@ import (
 	"acousticsapp/internal/repository"
 	"acousticsapp/internal/service"
 	"acousticsapp/middlewares"
+	"context"
 	"fmt"
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	echojwt "github.com/labstack/echo-jwt/v4"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
 	"github.com/robfig/cron/v3"
 	echoSwagger "github.com/swaggo/echo-swagger"
+	"gorm.io/gorm"
 )
 
 // @title           API Acoustics
@@ -53,12 +58,15 @@ func main() {
 	}
 
 	c := cron.New()
-	_, err = c.AddFunc("@every 1m", func() {
-		err := redis.SyncViewCountsToPostgres(db)
-		if err != nil {
+	_, err = c.AddFunc("@every 2m", func() {
+		if err := redis.SyncViewCountsToPostgres(db); err != nil {
 			fmt.Println("Ошибка синхронизации view_count:", err)
 		}
+		if err := redis.SyncMostWatchedCategoryToPostgres(db); err != nil {
+			fmt.Println("Ошибка синхронизации most_watched_category:", err)
+		}
 	})
+
 	if err != nil {
 		log.Fatalf("Ошибка добавления cron-задачи: %v", err)
 	}
@@ -195,6 +203,42 @@ func main() {
 
 	online := api.Group("/online")
 	online.GET("/count", userHandler.GetOnlineUserCount)
-	e.Logger.Fatal(e.Start(":" + port))
 
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
+
+	go func() {
+		if err := e.Start(":" + port); err != nil && err != http.ErrServerClosed {
+			e.Logger.Fatal("Ошибка запуска сервера:", err)
+		}
+	}()
+
+	log.Println("🚀 Сервер запущен на порту", port)
+
+	<-quit
+	gracefulShutdown(e, db, c)
+
+}
+
+func gracefulShutdown(e *echo.Echo, db *gorm.DB, c *cron.Cron) {
+	log.Println("🛑 Завершение приложения...")
+
+	c.Stop()
+	log.Println("🕒 Cron остановлен")
+
+	if err := redis.SyncViewCountsToPostgres(db); err != nil {
+		log.Printf("Ошибка при синхронизации view_count на завершении: %v\n", err)
+	}
+	if err := redis.SyncMostWatchedCategoryToPostgres(db); err != nil {
+		log.Printf("Ошибка при синхронизации category_views на завершении: %v\n", err)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if err := e.Shutdown(ctx); err != nil {
+		e.Logger.Fatal("Ошибка graceful shutdown:", err)
+	}
+
+	log.Println("✅ Завершение завершено корректно")
 }

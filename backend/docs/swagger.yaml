@@ -351,7 +351,7 @@ definitions:
       id:
         type: integer
       most_watched_category:
-        type: string
+        type: integer
       name:
         type: string
       phone:
@@ -1042,6 +1042,8 @@ paths:
       - product
   /product/view/{id}:
     post:
+      description: Инкрементирует просмотры товара и учитывает просмотр категории
+        пользователем
       parameters:
       - description: ID продукта
         in: path
@@ -1050,18 +1052,26 @@ paths:
         type: integer
       responses:
         "204":
-          description: инкремент выполнен
+          description: Инкремент выполнен, тело ответа отсутствует
         "400":
-          description: неверный ID
+          description: Неверный ID продукта
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "401":
+          description: Неверный или отсутствующий JWT токен
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "403":
+          description: Недействительный user_id в токене
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
         "500":
-          description: ошибка инкремента
+          description: Ошибка инкремента или получения товара
           schema:
             $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
       security:
       - BearerAuth: []
-      summary: Инкрементировать просмотры товара
+      summary: Увеличить количество просмотров товара
       tags:
       - product
   /project:
