@@ -600,6 +600,35 @@ const docTemplate = `{
                 }
             }
         },
+        "/online/count": {
+            "get": {
+                "description": "Возвращает число активных пользователей онлайн на основе Redis",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "online"
+                ],
+                "summary": "Получить количество онлайн-пользователей",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/acousticsapp_internal_dto.OnlineUserCountDTO"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/acousticsapp_internal_dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/product": {
             "get": {
                 "security": [
@@ -2102,6 +2131,14 @@ const docTemplate = `{
                 },
                 "phone": {
                     "type": "string"
+                }
+            }
+        },
+        "acousticsapp_internal_dto.OnlineUserCountDTO": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
                 }
             }
         },

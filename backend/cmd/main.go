@@ -149,6 +149,8 @@ func main() {
 	request.Use(echojwt.WithConfig(echojwt.Config{
 		SigningKey: []byte(cfg.JWTSecret), ContextKey: "user",
 	}))
+	request.Use(middlewares.TrackOnlineUser)
+
 	request.POST("", requestHandler.CreateNewRequest)
 	request.GET("", requestHandler.GetAllRequests, middlewares.AdminRoleMiddleware)
 	request.PUT("/status", requestHandler.ChangeRequestStatus, middlewares.AdminRoleMiddleware)
@@ -159,6 +161,7 @@ func main() {
 	product.Use(echojwt.WithConfig(echojwt.Config{
 		SigningKey: []byte(cfg.JWTSecret), ContextKey: "user",
 	}))
+	product.Use(middlewares.TrackOnlineUser)
 	product.POST("", productHandler.Create, middlewares.AdminRoleMiddleware)
 	product.DELETE("", productHandler.Delete, middlewares.AdminRoleMiddleware)
 	product.GET("", productHandler.GetAllProducts)
@@ -171,6 +174,8 @@ func main() {
 	user.Use(echojwt.WithConfig(echojwt.Config{
 		SigningKey: []byte(cfg.JWTSecret), ContextKey: "user",
 	}))
+	user.Use(middlewares.TrackOnlineUser)
+
 	user.GET("", userHandler.GetAllUsers, middlewares.AdminRoleMiddleware)
 	user.GET("/:id", userHandler.GetUserById)
 	user.DELETE("", userHandler.DeleteUserById, middlewares.AdminRoleMiddleware)
@@ -181,10 +186,15 @@ func main() {
 	project.Use(echojwt.WithConfig(echojwt.Config{
 		SigningKey: []byte(cfg.JWTSecret), ContextKey: "user",
 	}))
+	project.Use(middlewares.TrackOnlineUser)
+
 	project.GET("", projectHandler.GetAllProjects)
 	project.POST("", projectHandler.CreateNewProject, middlewares.AdminRoleMiddleware)
 	project.DELETE("", projectHandler.DeleteProjectByID, middlewares.AdminRoleMiddleware)
 	project.PUT("", projectHandler.UpdateProject, middlewares.AdminRoleMiddleware)
+
+	online := api.Group("/online")
+	online.GET("/count", userHandler.GetOnlineUserCount)
 	e.Logger.Fatal(e.Start(":" + port))
 
 }

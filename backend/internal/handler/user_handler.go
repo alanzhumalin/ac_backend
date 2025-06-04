@@ -3,7 +3,9 @@ package handler
 import (
 	"acousticsapp/internal/database"
 	"acousticsapp/internal/dto"
+	"acousticsapp/internal/redis"
 	"acousticsapp/internal/service"
+	"context"
 	"net/http"
 	"strconv"
 
@@ -160,6 +162,31 @@ func (h *UserHandler) ChangePassword(c echo.Context) error {
 	}
 
 	return c.JSON(http.StatusAccepted, dto.StatusResponse{Status: "successful"})
+}
+
+// GetOnlineUserCount godoc
+// @Summary Получить количество онлайн-пользователей
+// @Description Возвращает число активных пользователей онлайн на основе Redis
+// @Tags online
+// @Accept json
+// @Produce json
+// @Success 200 {object} dto.OnlineUserCountDTO
+// @Failure 500 {object} dto.ErrorResponse
+// @Router /online/count [get]
+func (h *UserHandler) GetOnlineUserCount(c echo.Context) error {
+	ctx := context.Background()
+
+	iter := redis.Client.Scan(ctx, 0, "online:*", 0).Iterator()
+
+	count := 0
+	for iter.Next(ctx) {
+		count++
+	}
+	if err := iter.Err(); err != nil {
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: "Ошибка при сканировании Redis"})
+	}
+
+	return c.JSON(http.StatusOK, dto.OnlineUserCountDTO{Count: uint(count)})
 }
 
 var _ = database.User{}

@@ -19,6 +19,10 @@ type UsersResponseDTO struct {
 	CreatedAt           time.Time          `json:"created_at"`
 }
 
+type OnlineUserCountDTO struct {
+	Count uint `json:"count"`
+}
+
 type ChangeRoleByIdDTO struct {
 	ID   uint   `json:"id"`
 	Role string `json:"role"`

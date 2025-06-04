@@ -224,6 +224,11 @@ definitions:
       phone:
         type: string
     type: object
+  acousticsapp_internal_dto.OnlineUserCountDTO:
+    properties:
+      count:
+        type: integer
+    type: object
   acousticsapp_internal_dto.PaginatedProductsResponse:
     properties:
       limit:
@@ -740,6 +745,25 @@ paths:
       summary: Создать новый город
       tags:
       - city
+  /online/count:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает число активных пользователей онлайн на основе Redis
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.OnlineUserCountDTO'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      summary: Получить количество онлайн-пользователей
+      tags:
+      - online
   /product:
     delete:
       consumes:
