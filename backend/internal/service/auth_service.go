@@ -80,7 +80,7 @@ func (s *authService) Login(req *dto.LoginRequestDTO) (*dto.TokenPair, error) {
 }
 
 func (s *authService) Refresh(tokenStr string) (string, error) {
-	secret := []byte(os.Getenv("JWT_SECRET"))
+	secret := []byte(os.Getenv("REFRESH_SECRET"))
 
 	token, err := jwt.Parse(tokenStr, func(t *jwt.Token) (interface{}, error) {
 		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
