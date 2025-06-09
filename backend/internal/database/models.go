@@ -65,6 +65,7 @@ type Request struct {
 	Total     float64       `json:"total"`
 	Status    string        `gorm:"default:'pending'" json:"status"`
 	Address   string        `json:"address"`
+	Comments  *string       `json:"comments"`
 	CityID    uint          `json:"city_id"`
 	City      City          `gorm:"foreignKey:CityID" json:"city"`
 	Items     []RequestItem `gorm:"foreignKey:RequestID" json:"items"`

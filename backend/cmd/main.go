@@ -189,6 +189,7 @@ func main() {
 	user.DELETE("", userHandler.DeleteUserById, middlewares.AdminRoleMiddleware)
 	user.PUT("/password", userHandler.ChangePassword)
 	user.PUT("/role", userHandler.ChangeRoleById, middlewares.AdminRoleMiddleware)
+	user.GET("/me", userHandler.GetMyProfile)
 
 	project := api.Group("/project")
 	project.Use(echojwt.WithConfig(echojwt.Config{

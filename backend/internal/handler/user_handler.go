@@ -189,6 +189,42 @@ func (h *UserHandler) GetOnlineUserCount(c echo.Context) error {
 	return c.JSON(http.StatusOK, dto.OnlineUserCountDTO{Count: uint(count)})
 }
 
+// GetMyProfile godoc
+// @Summary Получить мой профиль
+// @Description Возвращает профиль авторизованного пользователя
+// @Tags user
+// @Produce json
+// @Success 200 {object} dto.UsersResponseDTO
+// @Failure 400 {object} dto.ErrorResponse
+// @Failure 500 {object} dto.ErrorResponse
+// @Security BearerAuth
+// @Router /user/me [get]
+func (h *UserHandler) GetMyProfile(c echo.Context) error {
+	authUser := c.Get("user")
+	token, ok := authUser.(*jwt.Token)
+	if !ok || token == nil {
+		return echo.NewHTTPError(http.StatusUnauthorized, "JWT token is missing or invalid")
+	}
+
+	claims, ok := token.Claims.(jwt.MapClaims)
+	if !ok {
+		return echo.NewHTTPError(http.StatusUnauthorized, "Failed to parse JWT claims")
+	}
+
+	userIDFloat, ok := claims["user_id"].(float64)
+	if !ok {
+		return echo.NewHTTPError(http.StatusForbidden, "user_id claim not found or invalid")
+	}
+	userID := uint(userIDFloat)
+
+	userData, err := h.service.GetUserById(userID)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
+	}
+
+	return c.JSON(http.StatusOK, userData)
+}
+
 var _ = database.User{}
 
 var _ = dto.UsersResponseDTO{}

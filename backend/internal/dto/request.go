@@ -16,11 +16,12 @@ type CreateRequestItem struct {
 }
 
 type CreateRequest struct {
-	UserID  uint                `json:"user_id"`
-	Total   float64             `json:"total"`
-	Items   []CreateRequestItem `json:"items"`
-	Address string              `json:"address"`
-	CityID  uint                `json:"city_id"`
+	UserID   uint                `json:"user_id"`
+	Total    float64             `json:"total"`
+	Items    []CreateRequestItem `json:"items"`
+	Address  string              `json:"address"`
+	CityID   uint                `json:"city_id"`
+	Comments string              `json:"comments"`
 }
 type RequestSimpleDTO struct {
 	ID        uint             `json:"id"`

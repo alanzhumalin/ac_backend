@@ -164,6 +164,8 @@ definitions:
         type: string
       city_id:
         type: integer
+      comments:
+        type: string
       items:
         items:
           $ref: '#/definitions/acousticsapp_internal_dto.CreateRequestItem'
@@ -1449,6 +1451,29 @@ paths:
       security:
       - BearerAuth: []
       summary: Получить пользователя по ID
+      tags:
+      - user
+  /user/me:
+    get:
+      description: Возвращает профиль авторизованного пользователя
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.UsersResponseDTO'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/acousticsapp_internal_dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Получить мой профиль
       tags:
       - user
   /user/password:

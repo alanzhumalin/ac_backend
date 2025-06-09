@@ -99,20 +99,40 @@ func (r *productRepository) GetFilteredSortedProducts(
 	sortBy, order string,
 	limit, offset int,
 ) ([]database.Product, int64, error) {
+
 	var products []database.Product
 	var total int64
-
 	query := r.db.Model(&database.Product{})
 
 	if brandID > 0 {
 		query = query.Where("brand_id = ?", brandID)
 	}
+
 	if categoryID > 0 {
-		query = query.Where("category_id = ?", categoryID)
+		var ids []uint
+		err := r.db.Raw(`
+			WITH RECURSIVE subcats AS (
+				SELECT id FROM categories WHERE id = ?
+				UNION ALL
+				SELECT c.id FROM categories c
+				JOIN subcats s ON c.parent_id = s.id
+			)
+			SELECT id FROM subcats
+		`, categoryID).Scan(&ids).Error
+
+		if err != nil {
+			return nil, 0, err
+		}
+
+		if len(ids) > 0 {
+			query = query.Where("category_id IN ?", ids)
+		}
 	}
+
 	if name != "" {
 		query = query.Where("LOWER(name) LIKE ?", "%"+strings.ToLower(name)+"%")
 	}
+
 	if minPrice > 0 {
 		query = query.Where("price >= ?", minPrice)
 	}
@@ -136,6 +156,7 @@ func (r *productRepository) GetFilteredSortedProducts(
 
 	return products, total, err
 }
+
 func (r *productRepository) Update(
 	p *database.Product,
 	deleteMediaIDs []uint,
