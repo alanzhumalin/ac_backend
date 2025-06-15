@@ -489,10 +489,9 @@ func (h *ProductHandler) IncrementViewCount(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, "Invalid product ID")
 	}
 
-	err = h.serviceProduct.IncrementViewCount(productIDParam)
-	if err != nil {
-		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: err.Error()})
-	}
+	go func(productID string) {
+		_ = h.serviceProduct.IncrementViewCount(productID)
+	}(productIDParam)
 
 	product, err := h.serviceProduct.GetProductByID(uint(productID))
 	if err != nil {

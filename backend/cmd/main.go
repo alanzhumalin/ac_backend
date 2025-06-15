@@ -136,22 +136,34 @@ func main() {
 	city.POST("", cityHandler.CreateNewCity, middlewares.AdminRoleMiddleware)
 	city.DELETE("", cityHandler.DeleteCity, middlewares.AdminRoleMiddleware)
 
-	brand := api.Group("/brand")
-	brand.Use(echojwt.WithConfig(echojwt.Config{
-		SigningKey: []byte(cfg.JWTSecret), ContextKey: "user",
-	}))
-	brand.GET("", brandHandler.GetAllBrand)
-	brand.POST("", brandHandler.Create, middlewares.AdminRoleMiddleware)
-	brand.DELETE("", brandHandler.Delete, middlewares.AdminRoleMiddleware)
+	publicBrand := api.Group("/brand")
+	publicBrand.Use(middlewares.TrackOnlineUser)
+	publicBrand.GET("", brandHandler.GetAllBrand)
 
-	category := api.Group("/category")
-	category.Use(echojwt.WithConfig(echojwt.Config{
-		SigningKey: []byte(cfg.JWTSecret), ContextKey: "user",
+	protectedBrand := api.Group("/brand")
+	protectedBrand.Use(echojwt.WithConfig(echojwt.Config{
+		SigningKey: []byte(cfg.JWTSecret),
+		ContextKey: "user",
 	}))
-	category.GET("", categoryHandler.GetAllCategory)
-	category.DELETE("", categoryHandler.DeleteCategory, middlewares.AdminRoleMiddleware)
-	category.POST("", categoryHandler.CreateNewCategory, middlewares.AdminRoleMiddleware)
-	category.POST("/subcategory", categoryHandler.CreateNewSubCategory, middlewares.AdminRoleMiddleware)
+	protectedBrand.Use(middlewares.TrackOnlineUser)
+
+	protectedBrand.POST("", brandHandler.Create, middlewares.AdminRoleMiddleware)
+	protectedBrand.DELETE("", brandHandler.Delete, middlewares.AdminRoleMiddleware)
+
+	publicCategory := api.Group("/category")
+	publicCategory.Use(middlewares.TrackOnlineUser)
+	publicCategory.GET("", categoryHandler.GetAllCategory)
+
+	protectedCategory := api.Group("/category")
+	protectedCategory.Use(echojwt.WithConfig(echojwt.Config{
+		SigningKey: []byte(cfg.JWTSecret),
+		ContextKey: "user",
+	}))
+	protectedCategory.Use(middlewares.TrackOnlineUser)
+
+	protectedCategory.DELETE("", categoryHandler.DeleteCategory, middlewares.AdminRoleMiddleware)
+	protectedCategory.POST("", categoryHandler.CreateNewCategory, middlewares.AdminRoleMiddleware)
+	protectedCategory.POST("/subcategory", categoryHandler.CreateNewSubCategory, middlewares.AdminRoleMiddleware)
 
 	request := api.Group("/request")
 	request.Use(echojwt.WithConfig(echojwt.Config{
@@ -165,18 +177,23 @@ func main() {
 	request.GET("/:id", requestHandler.GetRequestByID)
 	request.GET("/my", requestHandler.GetMyRequest)
 
-	product := api.Group("/product")
-	product.Use(echojwt.WithConfig(echojwt.Config{
-		SigningKey: []byte(cfg.JWTSecret), ContextKey: "user",
+	publicProduct := api.Group("/product")
+	publicProduct.Use(middlewares.TrackOnlineUser)
+	publicProduct.GET("", productHandler.GetAllProducts)
+	publicProduct.GET("/search", productHandler.SearchProducts)
+	publicProduct.GET("/:id", productHandler.GetProductByID)
+
+	protectedProduct := api.Group("/product")
+	protectedProduct.Use(echojwt.WithConfig(echojwt.Config{
+		SigningKey: []byte(cfg.JWTSecret),
+		ContextKey: "user",
 	}))
-	product.Use(middlewares.TrackOnlineUser)
-	product.POST("", productHandler.Create, middlewares.AdminRoleMiddleware)
-	product.DELETE("", productHandler.Delete, middlewares.AdminRoleMiddleware)
-	product.GET("", productHandler.GetAllProducts)
-	product.GET("/search", productHandler.SearchProducts)
-	product.PUT("", productHandler.UpdateProduct, middlewares.AdminRoleMiddleware)
-	product.POST("/view/:id", productHandler.IncrementViewCount)
-	product.GET("/:id", productHandler.GetProductByID)
+	protectedProduct.Use(middlewares.TrackOnlineUser)
+
+	protectedProduct.POST("", productHandler.Create, middlewares.AdminRoleMiddleware)
+	protectedProduct.DELETE("", productHandler.Delete, middlewares.AdminRoleMiddleware)
+	protectedProduct.PUT("", productHandler.UpdateProduct, middlewares.AdminRoleMiddleware)
+	protectedProduct.POST("/view/:id", productHandler.IncrementViewCount)
 
 	user := api.Group("/user")
 	user.Use(echojwt.WithConfig(echojwt.Config{
@@ -191,16 +208,20 @@ func main() {
 	user.PUT("/role", userHandler.ChangeRoleById, middlewares.AdminRoleMiddleware)
 	user.GET("/me", userHandler.GetMyProfile)
 
-	project := api.Group("/project")
-	project.Use(echojwt.WithConfig(echojwt.Config{
-		SigningKey: []byte(cfg.JWTSecret), ContextKey: "user",
-	}))
-	project.Use(middlewares.TrackOnlineUser)
+	publicProject := api.Group("/project")
+	publicProject.Use(middlewares.TrackOnlineUser)
+	publicProject.GET("", projectHandler.GetAllProjects)
 
-	project.GET("", projectHandler.GetAllProjects)
-	project.POST("", projectHandler.CreateNewProject, middlewares.AdminRoleMiddleware)
-	project.DELETE("", projectHandler.DeleteProjectByID, middlewares.AdminRoleMiddleware)
-	project.PUT("", projectHandler.UpdateProject, middlewares.AdminRoleMiddleware)
+	protectedProject := api.Group("/project")
+	protectedProject.Use(echojwt.WithConfig(echojwt.Config{
+		SigningKey: []byte(cfg.JWTSecret),
+		ContextKey: "user",
+	}))
+	protectedProject.Use(middlewares.TrackOnlineUser)
+
+	protectedProject.POST("", projectHandler.CreateNewProject, middlewares.AdminRoleMiddleware)
+	protectedProject.DELETE("", projectHandler.DeleteProjectByID, middlewares.AdminRoleMiddleware)
+	protectedProject.PUT("", projectHandler.UpdateProject, middlewares.AdminRoleMiddleware)
 
 	online := api.Group("/online")
 	online.GET("/count", userHandler.GetOnlineUserCount)
@@ -222,10 +243,10 @@ func main() {
 }
 
 func gracefulShutdown(e *echo.Echo, db *gorm.DB, c *cron.Cron) {
-	log.Println("🛑 Завершение приложения...")
+	log.Println("Server closing...")
 
 	c.Stop()
-	log.Println("🕒 Cron остановлен")
+	log.Println("Cron stopped")
 
 	if err := redis.SyncViewCountsToPostgres(db); err != nil {
 		log.Printf("Ошибка при синхронизации view_count на завершении: %v\n", err)
@@ -241,5 +262,5 @@ func gracefulShutdown(e *echo.Echo, db *gorm.DB, c *cron.Cron) {
 		e.Logger.Fatal("Ошибка graceful shutdown:", err)
 	}
 
-	log.Println("✅ Завершение завершено корректно")
+	log.Println("Succesfully shut down")
 }
