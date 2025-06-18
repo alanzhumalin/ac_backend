@@ -137,13 +137,6 @@ definitions:
       name:
         type: string
     type: object
-  acousticsapp_internal_dto.CreateNewCategoryDTO:
-    properties:
-      image_url:
-        type: string
-      name:
-        type: string
-    type: object
   acousticsapp_internal_dto.CreateNewCityDTO:
     properties:
       name:
@@ -239,7 +232,7 @@ definitions:
         type: integer
       products:
         items:
-          $ref: '#/definitions/acousticsapp_internal_database.Product'
+          $ref: '#/definitions/acousticsapp_internal_dto.SimpleProductDTO'
         type: array
       total_count:
         type: integer
@@ -603,15 +596,19 @@ paths:
       - category
     post:
       consumes:
-      - application/json
-      description: Добавляет категорию
+      - multipart/form-data
+      description: Добавляет категорию с изображением
       parameters:
-      - description: Данные новой категории
-        in: body
-        name: request
+      - description: Название категории
+        in: formData
+        name: name
         required: true
-        schema:
-          $ref: '#/definitions/acousticsapp_internal_dto.CreateNewCategoryDTO'
+        type: string
+      - description: Изображение категории (только 1 файл)
+        in: formData
+        name: media
+        required: true
+        type: file
       produces:
       - application/json
       responses:

@@ -56,7 +56,7 @@ func toRequestItemDTO(items []database.RequestItem) []RequestItemDTO {
 		result = append(result, RequestItemDTO{
 			ID:        item.ID,
 			ProductID: item.ProductID,
-			Product:   toSimpleProductDTO(item.Product),
+			Product:   ToSimpleProductDTO(item.Product),
 			Count:     item.Count,
 			Price:     item.Price,
 		})

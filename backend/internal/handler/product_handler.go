@@ -196,7 +196,7 @@ func (h *ProductHandler) GetAllProducts(c echo.Context) error {
 		TotalCount: total,
 		Page:       page,
 		Limit:      limit,
-		Products:   products,
+		Products:   dto.ToSimpleProductDTOs(products),
 	})
 
 }
@@ -295,7 +295,7 @@ func (h *ProductHandler) SearchProducts(c echo.Context) error {
 		TotalCount: total,
 		Page:       page,
 		Limit:      limit,
-		Products:   products,
+		Products:   dto.ToSimpleProductDTOs(products),
 	})
 }
 

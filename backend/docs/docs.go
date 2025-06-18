@@ -324,9 +324,9 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Добавляет категорию",
+                "description": "Добавляет категорию с изображением",
                 "consumes": [
-                    "application/json"
+                    "multipart/form-data"
                 ],
                 "produces": [
                     "application/json"
@@ -337,13 +337,18 @@ const docTemplate = `{
                 "summary": "Создать новую категорию",
                 "parameters": [
                     {
-                        "description": "Данные новой категории",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/acousticsapp_internal_dto.CreateNewCategoryDTO"
-                        }
+                        "type": "string",
+                        "description": "Название категории",
+                        "name": "name",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "Изображение категории (только 1 файл)",
+                        "name": "media",
+                        "in": "formData",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -2047,17 +2052,6 @@ const docTemplate = `{
                 }
             }
         },
-        "acousticsapp_internal_dto.CreateNewCategoryDTO": {
-            "type": "object",
-            "properties": {
-                "image_url": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                }
-            }
-        },
         "acousticsapp_internal_dto.CreateNewCityDTO": {
             "type": "object",
             "properties": {
@@ -2207,7 +2201,7 @@ const docTemplate = `{
                 "products": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/acousticsapp_internal_database.Product"
+                        "$ref": "#/definitions/acousticsapp_internal_dto.SimpleProductDTO"
                     }
                 },
                 "total_count": {

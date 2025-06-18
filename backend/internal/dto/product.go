@@ -52,7 +52,7 @@ type PaginatedProductsResponse struct {
 	TotalCount int64              `json:"total_count"`
 	Page       int                `json:"page"`
 	Limit      int                `json:"limit"`
-	Products   []database.Product `json:"products"`
+	Products   []SimpleProductDTO `json:"products"`
 }
 
 type CreatedProductResponseDTO struct {
@@ -82,7 +82,7 @@ type GetProductByIDDTO struct {
 	ID uint `json:"id"`
 }
 
-func toSimpleProductDTO(d database.Product) SimpleProductDTO {
+func ToSimpleProductDTO(d database.Product) SimpleProductDTO {
 	return SimpleProductDTO{
 		ID:          d.ID,
 		Name:        d.Name,
@@ -97,4 +97,11 @@ func toSimpleProductDTO(d database.Product) SimpleProductDTO {
 		CreatedAt:   d.CreatedAt,
 		UpdatedAt:   d.UpdatedAt,
 	}
+}
+func ToSimpleProductDTOs(products []database.Product) []SimpleProductDTO {
+	result := make([]SimpleProductDTO, len(products))
+	for i, p := range products {
+		result[i] = ToSimpleProductDTO(p)
+	}
+	return result
 }
