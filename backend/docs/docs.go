@@ -2381,12 +2381,6 @@ const docTemplate = `{
                 "phone": {
                     "type": "string"
                 },
-                "requests": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/acousticsapp_internal_dto.RequestSimpleDTO"
-                    }
-                },
                 "role": {
                     "type": "string"
                 },

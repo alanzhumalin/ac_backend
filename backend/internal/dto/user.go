@@ -6,17 +6,16 @@ import (
 )
 
 type UsersResponseDTO struct {
-	ID                  uint               `json:"id"`
-	Name                string             `json:"name"`
-	Surname             string             `json:"surname"`
-	Phone               string             `json:"phone"`
-	Status              string             `json:"status"`
-	CityID              uint               `json:"city_id"`
-	City                CitySimpleDTO      `json:"city"`
-	Role                string             `json:"role"`
-	MostWatchedCategory *uint              `json:"most_watched_category"`
-	Requests            []RequestSimpleDTO `json:"requests"`
-	CreatedAt           time.Time          `json:"created_at"`
+	ID                  uint          `json:"id"`
+	Name                string        `json:"name"`
+	Surname             string        `json:"surname"`
+	Phone               string        `json:"phone"`
+	Status              string        `json:"status"`
+	CityID              uint          `json:"city_id"`
+	City                CitySimpleDTO `json:"city"`
+	Role                string        `json:"role"`
+	MostWatchedCategory *uint         `json:"most_watched_category"`
+	CreatedAt           time.Time     `json:"created_at"`
 }
 
 type OnlineUserCountDTO struct {
@@ -37,10 +36,6 @@ type DeleteUserDTO struct {
 }
 
 func ToUsersResponseDTO(u database.User) UsersResponseDTO {
-	var requests []RequestSimpleDTO
-	for _, r := range u.Requests {
-		requests = append(requests, ToRequestResponseDTO(r))
-	}
 
 	return UsersResponseDTO{
 		ID:                  u.ID,
@@ -52,7 +47,6 @@ func ToUsersResponseDTO(u database.User) UsersResponseDTO {
 		City:                CitySimpleDTO{ID: u.City.ID, Name: u.City.Name},
 		Role:                u.Role,
 		MostWatchedCategory: u.MostWatchedCategory,
-		Requests:            requests,
 		CreatedAt:           u.CreatedAt,
 	}
 }

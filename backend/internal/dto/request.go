@@ -21,14 +21,14 @@ type CreateRequest struct {
 	Items    []CreateRequestItem `json:"items"`
 	Address  string              `json:"address"`
 	CityID   uint                `json:"city_id"`
-	Comments string              `json:"comments"`
+	Comments *string             `json:"comments"`
 }
 type RequestSimpleDTO struct {
 	ID        uint             `json:"id"`
 	Total     float64          `json:"total"`
 	Status    string           `json:"status"`
 	Address   string           `json:"address"`
-	Comments  string           `json:"comments"`
+	Comments  *string          `json:"comments"`
 	Items     []RequestItemDTO `json:"items"`
 	CreatedAt time.Time        `json:"created_at"`
 }
@@ -41,13 +41,14 @@ type RequestItemDTO struct {
 }
 
 func ToRequestResponseDTO(d database.Request) RequestSimpleDTO {
+
 	return RequestSimpleDTO{
 		ID:        d.ID,
 		Total:     d.Total,
 		Status:    d.Status,
 		Address:   d.Address,
 		CreatedAt: d.CreatedAt,
-		Comments:  *d.Comments,
+		Comments:  d.Comments,
 		Items:     toRequestItemDTO(d.Items),
 	}
 }

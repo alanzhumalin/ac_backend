@@ -346,10 +346,6 @@ definitions:
         type: string
       phone:
         type: string
-      requests:
-        items:
-          $ref: '#/definitions/acousticsapp_internal_dto.RequestSimpleDTO'
-        type: array
       role:
         type: string
       status:

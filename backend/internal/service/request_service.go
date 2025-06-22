@@ -24,6 +24,7 @@ func NewRequestService(repo repository.RequestRepository) RequestService {
 func (s requestService) CreateNewRequest(d *dto.CreateRequest) error {
 	req := &database.Request{
 		UserID:    d.UserID,
+		Comments:  d.Comments,
 		Total:     d.Total,
 		Address:   d.Address,
 		CityID:    d.CityID,
