@@ -28,6 +28,7 @@ type RequestSimpleDTO struct {
 	Total     float64          `json:"total"`
 	Status    string           `json:"status"`
 	Address   string           `json:"address"`
+	Comments  string           `json:"comments"`
 	Items     []RequestItemDTO `json:"items"`
 	CreatedAt time.Time        `json:"created_at"`
 }
@@ -46,6 +47,7 @@ func ToRequestResponseDTO(d database.Request) RequestSimpleDTO {
 		Status:    d.Status,
 		Address:   d.Address,
 		CreatedAt: d.CreatedAt,
+		Comments:  *d.Comments,
 		Items:     toRequestItemDTO(d.Items),
 	}
 }

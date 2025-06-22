@@ -4,7 +4,12 @@ import (
 	"acousticsapp/internal/database"
 	"acousticsapp/internal/dto"
 	"acousticsapp/internal/service"
+	"fmt"
+	"io"
 	"net/http"
+	"os"
+	"path/filepath"
+	"time"
 
 	"github.com/labstack/echo/v4"
 )
@@ -19,25 +24,67 @@ func NewBrandHandler(s service.BrandService) BrandHandler {
 
 // Create godoc
 // @Summary      Создать новый бренд
-// @Description  Добавляет новый бренд в базу данных
+// @Description  Добавляет новый бренд в базу данных с изображением
 // @Tags         brand
-// @Accept       json
+// @Accept       multipart/form-data
 // @Produce      json
-// @Param        request  body      dto.CreateNewBrandDTO  true  "Данные нового бренда"
-// @Success      201      {object}  dto.StatusResponse
-// @Failure      400      {object}  dto.ErrorResponse
-// @Failure      500      {object}  dto.ErrorResponse
+// @Param        name   formData  string  true  "Название бренда"
+// @Param        media  formData  file    true  "Изображение бренда (только 1 файл)"
+// @Success      201    {object}  dto.StatusResponse
+// @Failure      400    {object}  dto.ErrorResponse
+// @Failure      500    {object}  dto.ErrorResponse
 // @Security     BearerAuth
 // @Router       /brand [post]
 func (h *BrandHandler) Create(c echo.Context) error {
-	var req dto.CreateNewBrandDTO
-
-	err := c.Bind(&req)
+	err := c.Request().ParseMultipartForm(20 << 20)
 	if err != nil {
-		return c.JSON(http.StatusBadRequest, echo.Map{"error": "неправильный формат запроса"})
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "не удалось разобрать multipart/form-data"})
 	}
 
-	err = h.brandService.CreateBrand(&req)
+	name := c.FormValue("name")
+
+	form := c.Request().MultipartForm
+	files := form.File["media"]
+
+	if len(files) == 0 {
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "не найден файл media"})
+	}
+	if len(files) > 1 {
+		return c.JSON(http.StatusBadRequest, dto.ErrorResponse{Error: "разрешён только один файл media"})
+	}
+
+	fileHeader := files[0]
+
+	src, err := fileHeader.Open()
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: "не удалось открыть файл"})
+	}
+	defer src.Close()
+
+	uploadPath := "uploads/"
+	os.MkdirAll(uploadPath, os.ModePerm)
+	filename := fmt.Sprintf("%d_%s", time.Now().UnixNano(), fileHeader.Filename)
+	fullPath := filepath.Join(uploadPath, filename)
+
+	dst, err := os.Create(fullPath)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: "не удалось создать файл"})
+	}
+	defer dst.Close()
+
+	_, err = io.Copy(dst, src)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Error: "ошибка при сохранении файла"})
+	}
+
+	imagePath := "/" + fullPath
+
+	req := &dto.CreateNewBrandDTO{
+		Name:     name,
+		ImageURL: imagePath,
+	}
+
+	err = h.brandService.CreateBrand(req)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, echo.Map{"error": err.Error()})
 	}

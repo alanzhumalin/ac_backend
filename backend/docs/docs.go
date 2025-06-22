@@ -192,9 +192,9 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Добавляет новый бренд в базу данных",
+                "description": "Добавляет новый бренд в базу данных с изображением",
                 "consumes": [
-                    "application/json"
+                    "multipart/form-data"
                 ],
                 "produces": [
                     "application/json"
@@ -205,13 +205,18 @@ const docTemplate = `{
                 "summary": "Создать новый бренд",
                 "parameters": [
                     {
-                        "description": "Данные нового бренда",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/acousticsapp_internal_dto.CreateNewBrandDTO"
-                        }
+                        "type": "string",
+                        "description": "Название бренда",
+                        "name": "name",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "Изображение бренда (только 1 файл)",
+                        "name": "media",
+                        "in": "formData",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -2041,17 +2046,6 @@ const docTemplate = `{
                 }
             }
         },
-        "acousticsapp_internal_dto.CreateNewBrandDTO": {
-            "type": "object",
-            "properties": {
-                "image_url": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                }
-            }
-        },
         "acousticsapp_internal_dto.CreateNewCityDTO": {
             "type": "object",
             "properties": {
@@ -2261,6 +2255,9 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "address": {
+                    "type": "string"
+                },
+                "comments": {
                     "type": "string"
                 },
                 "created_at": {

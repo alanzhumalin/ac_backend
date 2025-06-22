@@ -130,13 +130,6 @@ definitions:
       name:
         type: string
     type: object
-  acousticsapp_internal_dto.CreateNewBrandDTO:
-    properties:
-      image_url:
-        type: string
-      name:
-        type: string
-    type: object
   acousticsapp_internal_dto.CreateNewCityDTO:
     properties:
       name:
@@ -271,6 +264,8 @@ definitions:
   acousticsapp_internal_dto.RequestSimpleDTO:
     properties:
       address:
+        type: string
+      comments:
         type: string
       created_at:
         type: string
@@ -513,15 +508,19 @@ paths:
       - brand
     post:
       consumes:
-      - application/json
-      description: Добавляет новый бренд в базу данных
+      - multipart/form-data
+      description: Добавляет новый бренд в базу данных с изображением
       parameters:
-      - description: Данные нового бренда
-        in: body
-        name: request
+      - description: Название бренда
+        in: formData
+        name: name
         required: true
-        schema:
-          $ref: '#/definitions/acousticsapp_internal_dto.CreateNewBrandDTO'
+        type: string
+      - description: Изображение бренда (только 1 файл)
+        in: formData
+        name: media
+        required: true
+        type: file
       produces:
       - application/json
       responses:
