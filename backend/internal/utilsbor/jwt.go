@@ -15,7 +15,7 @@ func GenerateTokenPair(userID uint, role string) (*dto.TokenPair, error) {
 	accessClaims := jwt.MapClaims{
 		"user_id": userID,
 		"role":    role,
-		"exp":     time.Now().Add(time.Minute * 15).Unix(),
+		"exp":     time.Now().Add(time.Hour * 24 * 5).Unix(),
 	}
 	refreshClaims := jwt.MapClaims{
 		"user_id": userID,

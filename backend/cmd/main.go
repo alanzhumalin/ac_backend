@@ -131,10 +131,18 @@ func main() {
 	auth.POST("/register", authHandler.Register)
 	auth.POST("/refresh", authHandler.Refresh)
 
-	city := api.Group("/city")
-	city.GET("", cityHandler.GetAllCities)
-	city.POST("", cityHandler.CreateNewCity, middlewares.AdminRoleMiddleware)
-	city.DELETE("", cityHandler.DeleteCity, middlewares.AdminRoleMiddleware)
+	publicCity := api.Group("/city")
+	publicCity.GET("", cityHandler.GetAllCities)
+
+	protectedCity := api.Group("/city")
+	protectedCity.Use(echojwt.WithConfig(echojwt.Config{
+		SigningKey: []byte(cfg.JWTSecret),
+		ContextKey: "user",
+	}))
+	protectedCity.Use(middlewares.TrackOnlineUser)
+
+	protectedCity.POST("", cityHandler.CreateNewCity, middlewares.AdminRoleMiddleware)
+	protectedCity.DELETE("", cityHandler.DeleteCity, middlewares.AdminRoleMiddleware)
 
 	publicBrand := api.Group("/brand")
 	publicBrand.Use(middlewares.TrackOnlineUser)
