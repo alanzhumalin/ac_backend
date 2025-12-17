@@ -213,7 +213,7 @@ func main() {
 	user.GET("/:id", userHandler.GetUserById)
 	user.DELETE("", userHandler.DeleteUserById, middlewares.AdminRoleMiddleware)
 	user.PUT("/password", userHandler.ChangePassword)
-	user.PUT("/role", userHandler.ChangeRoleById, middlewares.AdminRoleMiddleware)
+	user.PUT("/role", userHandler.ChangeRoleById)
 	user.GET("/me", userHandler.GetMyProfile)
 
 	publicProject := api.Group("/project")
